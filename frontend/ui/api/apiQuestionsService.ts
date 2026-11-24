@@ -1,7 +1,6 @@
 import { requestJson } from './api';
 import type {
   CheckQuestionAnswer,
-  LeaderboardEntry,
   LngLat,
   Question,
   QuestionAnswerFeedback,
@@ -30,14 +29,6 @@ const isQuestion = (value: unknown): value is Question =>
   typeof value.fact === 'string' && 
   (typeof value.locationName === 'undefined' ||
   typeof value.locationName === 'string');
-
-const isLeaderboardEntry = (value: unknown): value is LeaderboardEntry =>
-  isRecord(value) &&
-  typeof value.name === 'string' &&
-  typeof value.score === 'number' &&
-  Number.isFinite(value.score) &&
-  typeof value.rank === 'number' &&
-  Number.isFinite(value.rank);
 
 export const checkQuestionAnswer = async (
   checkQuestionAnswer: CheckQuestionAnswer,
@@ -74,19 +65,6 @@ export const getQuestionsForType = async (type: QuestionType): Promise<Question[
 
   if (!Array.isArray(data) || !data.every(isQuestion)) {
     throw new TypeError('Invalid questions returned by the API');
-  }
-
-  return data;
-};
-
-export const getLeaderboard = async (
-  gameModeId: number,
-): Promise<LeaderboardEntry[]> => {
-  const query = new URLSearchParams({ gameModeId: String(gameModeId) });
-  const data = await requestJson(`/leaderboard?${query}`);
-
-  if (!Array.isArray(data) || !data.every(isLeaderboardEntry)) {
-    throw new TypeError('Invalid leaderboard returned by the API');
   }
 
   return data;

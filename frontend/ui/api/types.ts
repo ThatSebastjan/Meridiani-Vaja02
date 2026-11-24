@@ -32,12 +32,6 @@ export interface RegistrationData extends LoginData {
   username: string;
 }
 
-export interface LeaderboardEntry {
-  name: string;
-  score: number;
-  rank: number;
-}
-
 export interface Question {
   id: number;
   prompt: string;

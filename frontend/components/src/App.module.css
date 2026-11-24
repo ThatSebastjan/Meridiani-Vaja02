@@ -808,25 +808,6 @@
   color: var(--blue);
 }
 
-.leaderboardStage {
-  position: relative;
-  min-height: 425px;
-  overflow: hidden;
-  border: 1px dashed #dfe5ef;
-  border-radius: 0.85rem;
-  background: #f4f6fb;
-}
-
-.leaderboardStage > div {
-  position: absolute;
-  inset: 1rem;
-}
-
-.leaderboardStage > div > section {
-  max-width: 440px;
-  margin-left: auto;
-}
-
 .scoreStage > div {
   position: absolute;
   top: 1rem;
@@ -1100,18 +1081,6 @@
 
   .mapToolbar label {
     font-size: 0.62rem;
-  }
-
-  .leaderboardStage {
-    min-height: 390px;
-  }
-
-  .leaderboardStage > div {
-    inset: 0.5rem;
-  }
-
-  .leaderboardStage > div > section {
-    max-width: 100%;
   }
 }
 

@@ -25,19 +25,6 @@ export const gameText = {
     loadingAction: 'Nalaganje vprašanj…',
     actionArrow: '→',
   },
-  leaderboard: {
-    tabsLabel: 'Lestvice po načinu igre',
-    loadingState: 'Nalaganje lestvice…',
-    eyebrow: 'RAZREDNI IZZIV',
-    title: 'Najboljši raziskovalci',
-    subtitle: 'Vsak kviz te približa vrhu.',
-    periodLabel: 'TEDENSKO',
-    scoreNote: 'Z raziskovanjem zemljevida zbiraš točke',
-    youLabel: 'TI',
-    pointsLabel: 'točk',
-    emptyState: 'Na lestvici še ni rezultatov. Bodi prvi, ki bo igral!',
-    currentPlayerSummary: (rank: number) => `Trenutno si na ${rank}. mestu.`,
-  },
   map: {
     loadingState: 'Nalaganje zemljevida…',
   },
@@ -93,7 +80,6 @@ export const gameText = {
     unknown: 'Prišlo je do napake. Poskusi znova.',
     mapApiFallback: (error: string) =>
       `Podatkov zemljevida ni bilo mogoče naložiti iz API-ja. Uporabljen bo priloženi zemljevid. ${error}`,
-    leaderboardUnavailable: (error: string) => `Lestvica trenutno ni na voljo. ${error}`,
     noQuestions: 'Za ta način igre še ni na voljo vprašanj.',
     loadQuestions: (error: string) => `Vprašanj ni bilo mogoče naložiti. ${error}`,
     checkAnswer: (error: string) => `Odgovora ni bilo mogoče preveriti. ${error}`,

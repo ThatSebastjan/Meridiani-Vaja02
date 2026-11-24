@@ -1,7 +1,6 @@
 import { QuestionType } from "./types";
 import type {
   CheckQuestionAnswer,
-  LeaderboardEntry,
   LngLat,
   Question,
   QuestionAnswerFeedback,
@@ -79,19 +78,6 @@ const MOCK_QUESTIONS: readonly MockQuestion[] = [
     correctAnswer: { lng: 16.0, lat: 45.1 },
   },
 ];
-
-const MOCK_LEADERBOARDS: Record<number, LeaderboardEntry[]> = {
-  1: [
-    { name: "Atlas", score: 80, rank: 1 },
-    { name: "Compass", score: 60, rank: 2 },
-    { name: "Globetrotter", score: 40, rank: 3 },
-  ],
-  2: [
-    { name: "Compass", score: 90, rank: 1 },
-    { name: "Atlas", score: 70, rank: 2 },
-    { name: "Wayfinder", score: 50, rank: 3 },
-  ],
-};
 
 const distanceInKilometers = (first: LngLat, second: LngLat) => {
   const radians = (degrees: number) => (degrees * Math.PI) / 180;
@@ -179,18 +165,4 @@ export const checkMockQuestionAnswer = async ({
     correctness: correctnessForDistance(distanceKm),
     points: pointsForDistance(distanceKm),
   };
-};
-
-export const getMockLeaderboard = async (
-  gameModeId: number,
-): Promise<LeaderboardEntry[]> => {
-  const leaderboard = MOCK_LEADERBOARDS[gameModeId];
-
-  if (!leaderboard) {
-    throw new RangeError(
-      `Testna lestvica za način igre ${gameModeId} ne obstaja.`,
-    );
-  }
-
-  return leaderboard.map((entry) => ({ ...entry }));
 };

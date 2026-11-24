@@ -22,13 +22,6 @@ export type {
   GameplayInstructionStep,
   GameplayInstructionsProps,
 } from './components/GameplayInstructions';
-export { default as Leaderboards } from './components/Leaderboards';
-export type {
-  LeaderboardContent,
-  LeaderboardEntry,
-  LeaderboardTab,
-  LeaderboardsProps,
-} from './components/Leaderboards';
 export { default as LoadingSpinner } from './components/LoadingSpinner';
 export type { LoadingSpinnerProps } from './components/LoadingSpinner';
 export { default as Modal } from './components/Modal';

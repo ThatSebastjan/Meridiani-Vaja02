@@ -12,11 +12,6 @@ import EuropeMap, {
 import FloatingPanel, { type FloatingPanelPosition } from './components/FloatingPanel';
 import GameButton, { type GameButtonType } from './components/GameButton';
 import GameplayInstructions from './components/GameplayInstructions';
-import Leaderboards, {
-  type LeaderboardContent,
-  type LeaderboardEntry,
-  type LeaderboardTab,
-} from './components/Leaderboards';
 import LoadingSpinner from './components/LoadingSpinner';
 import Modal from './components/Modal';
 import Overlay from './components/Overlay';
@@ -75,43 +70,6 @@ const GAME_MODES = [
   },
 ];
 
-const LEADERBOARD_CONTENT: LeaderboardContent = {
-  eyebrow: 'THE CLASSROOM CHALLENGE',
-  title: 'Top explorers',
-  subtitle: 'Every quiz gets you closer to the top.',
-  periodLabel: 'WEEKLY',
-  scoreNote: 'Earn points by exploring the map',
-  tabsLabel: 'Game mode leaderboards',
-  youLabel: 'YOU',
-  pointsLabel: 'pts',
-  emptyState: 'No scores yet. Be the first to play!',
-  currentPlayerSummary: (rank) => (
-    <>
-      You are currently ', <strong>#${rank}</strong>
-    </>
-  ),
-};
-
-const LEADERBOARD_TABS: LeaderboardTab[] = GAME_MODES.map(({ id, name }) => ({
-  id: String(id),
-  label: name,
-}));
-
-const LEADERBOARD_ENTRIES: Record<string, LeaderboardEntry[]> = {
-  '1': [
-    { name: 'Sofia', displayName: 'Sofia M.', score: 480, rank: 1 },
-    { name: 'Luka', displayName: 'Luka P.', score: 420, rank: 2 },
-    { name: 'Explorer', displayName: 'You', score: 360, rank: 3 },
-    { name: 'Nina', displayName: 'Nina K.', score: 290, rank: 4 },
-  ],
-  '2': [
-    { name: 'Luka', displayName: 'Luka P.', score: 520, rank: 1 },
-    { name: 'Nina', displayName: 'Nina K.', score: 410, rank: 2 },
-    { name: 'Explorer', displayName: 'You', score: 350, rank: 3 },
-    { name: 'Sofia', displayName: 'Sofia M.', score: 280, rank: 4 },
-  ],
-};
-
 const RESULT_SUMMARY_CONTENT: ResultSummaryContent = {
   heading: 'Your expedition',
   pointsLabel: (maximumPoints) => `out of ${maximumPoints} possible points`,
@@ -128,7 +86,6 @@ const RESULT_SUMMARY_CONTENT: ResultSummaryContent = {
 };
 
 const App = () => {
-  const [activeLeaderboardTab, setActiveLeaderboardTab] = useState('1');
   const [selectedMode, setSelectedMode] = useState<string>('Capital Cities');
   const [activeButton, setActiveButton] = useState<GameButtonType>('start');
   const [isSpinnerOpen, setIsSpinnerOpen] = useState(false);
@@ -606,26 +563,6 @@ const App = () => {
               <p className={styles.inlineStatus} aria-live="polite">
                 {summaryMessage}
               </p>
-            </div>
-
-            <div className={styles.sampleCard}>
-              <div className={styles.sampleHeader}>
-                <div>
-                  <p className={styles.sampleEyebrow}>A LITTLE FRIENDLY COMPETITION</p>
-                  <h3>Leaderboards</h3>
-                </div>
-                <span className={styles.componentTag}>Leaderboards</span>
-              </div>
-              <div className={styles.leaderboardStage}>
-                <Leaderboards
-                  currentPlayerName="Explorer"
-                  entries={LEADERBOARD_ENTRIES[activeLeaderboardTab]}
-                  content={LEADERBOARD_CONTENT}
-                  tabs={LEADERBOARD_TABS}
-                  activeTabId={activeLeaderboardTab}
-                  onTabChange={setActiveLeaderboardTab}
-                />
-              </div>
             </div>
 
             <div className={styles.twoColumn}>
