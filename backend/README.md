@@ -43,6 +43,8 @@ npm run dev
 
 API je na voljo na `http://localhost:8080/api`.
 
+Teste (Vitest) zaženeš z `npm test`, baza zanje ne rabi teči.
+
 | Endpoint | Kaj naredi |
 | --- | --- |
 | `POST /api/auth/register` | Ustvari račun in vrne žeton ter uporabnika |
@@ -50,7 +52,6 @@ API je na voljo na `http://localhost:8080/api`.
 | `GET /api/auth/me` | Vrne prijavljenega uporabnika, potreben je žeton |
 | `GET /api/questions?type=cities\|countries` | Vrne 10 naključnih vprašanj brez pravilnega odgovora |
 | `POST /api/questions/check` | Preveri odgovor ter vrne pravilni odgovor in točke |
-| `GET /api/leaderboard?gameModeId=1` | Za zdaj vrne prazen seznam, ker rezultatov še ne shranjujemo |
 | `POST /api/country-guess/games` | Ustvari igro Ugotovi državo z 10 naključnimi državami |
 | `POST /api/country-guess/games/:id/guess` | Preveri odgovor za trenutno državo, ime razkrije šele pri pravilnem odgovoru |
 | `POST /api/country-guess/games/:id/skip` | Preskoči trenutno državo in razkrije njeno ime |
