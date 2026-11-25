@@ -5,10 +5,6 @@ import type {
   Question,
   QuestionAnswerFeedback,
 } from "./types";
-import {
-  isInsideCountry,
-  nearestCountryBoundaryDistance,
-} from "./countryShapes";
 
 type MockQuestion = Question & {
   type: QuestionType;
@@ -131,29 +127,7 @@ export const checkMockQuestionAnswer = async ({
     throw new RangeError(`Testno vprašanje ${questionId} ne obstaja.`);
   }
 
-  if (question.type === QuestionType.COUNTRIES && question.country) {
-    if (isInsideCountry(answer, question.country)) {
-      return {
-        correctAnswer: question.correctAnswer,
-        distanceKm: 0,
-        correctness: "yes",
-        points: MAX_POINTS,
-      };
-    }
-
-    const distanceKm = nearestCountryBoundaryDistance(
-      answer,
-      question.country,
-    );
-
-    return {
-      correctAnswer: question.correctAnswer,
-      distanceKm,
-      correctness: correctnessForDistance(distanceKm),
-      points: pointsForDistance(distanceKm),
-    };
-  }
-
+  // Brez obrisov držav testna vprašanja točkujejo samo po razdalji do točke v državi
   const distanceKm = distanceInKilometers(
     answer,
     question.correctAnswer,

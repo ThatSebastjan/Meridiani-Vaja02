@@ -78,8 +78,8 @@ export const gameText = {
   },
   errors: {
     unknown: 'Prišlo je do napake. Poskusi znova.',
-    mapApiFallback: (error: string) =>
-      `Podatkov zemljevida ni bilo mogoče naložiti iz API-ja. Uporabljen bo priloženi zemljevid. ${error}`,
+    mapUnavailable: (error: string) =>
+      `Obrisov držav ni bilo mogoče naložiti, zato igre še ne moreš začeti. Osveži stran. ${error}`,
     noQuestions: 'Za ta način igre še ni na voljo vprašanj.',
     loadQuestions: (error: string) => `Vprašanj ni bilo mogoče naložiti. ${error}`,
     checkAnswer: (error: string) => `Odgovora ni bilo mogoče preveriti. ${error}`,

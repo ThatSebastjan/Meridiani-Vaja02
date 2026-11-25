@@ -21,7 +21,7 @@ export const isContinent = (value: unknown): value is Continent =>
 
 interface CountryFeature {
   type: "Feature";
-  properties: { country: string; code: string; continent: Continent; subregion: string };
+  properties: { country: string; code: string; continent: Continent; subregion: string; mapColor: number };
   geometry:
     | { type: "Polygon"; coordinates: Polygon }
     | { type: "MultiPolygon"; coordinates: Polygon[] };

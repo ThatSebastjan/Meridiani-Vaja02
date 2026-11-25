@@ -2,16 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type {
-  EuropeMapClickEvent,
-  EuropeMapDisplay,
-  EuropeMapRefHandle,
   QuestionFeedback,
+  WorldMapClickEvent,
+  WorldMapDisplay,
+  WorldMapRefHandle,
 } from '@meridiani/components';
 import {
   Card,
   CardsModal,
   CountryGuessPanel,
-  EuropeMap,
   FloatingPanel,
   GameButton,
   GameplayInstructions,
@@ -20,11 +19,12 @@ import {
   PlayerScore,
   QuestionPanel,
   ResultSummary,
+  WorldMap,
 } from '@meridiani/components';
 import type {
   ResultSummaryContent,
 } from '@meridiani/components';
-import { getBundledMapGeoData } from '@/api/apiGeoService';
+import { EMPTY_MAP_GEO_DATA } from '@/api/apiGeoService';
 import {
   checkCountryGuess,
   createCountryGuessGame,
@@ -58,7 +58,7 @@ const COUNTRY_GUESS_SUMMARY_CONTENT: ResultSummaryContent = {
 const maxPointsPerQuestion = 1000;
 const pointsPerCountryHit = 1;
 const STOPWATCH_INTERVAL_MS = 100;
-const DEFAULT_DISPLAY: EuropeMapDisplay = { country: true };
+const DEFAULT_DISPLAY: WorldMapDisplay = { country: true };
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : gameText.errors.unknown);
 
@@ -66,15 +66,17 @@ function Game() {
   const [game, dispatch] = useGame();
   const auth = useAuth();
   const currentPlayer = auth.user?.username ?? gameText.playerName;
-  const mapRef = useRef<EuropeMapRefHandle>(null);
+  const mapRef = useRef<WorldMapRefHandle>(null);
   const gameStateRef = useRef(game.phase);
   const selectedMarker = useRef<Marker | null>(null);
   const checkingAnswer = useRef(false);
   const modeRequestId = useRef(0);
   const answerRequestId = useRef(0);
-  const [geojson, setGeojson] = useState(getBundledMapGeoData);
+  const [geojson, setGeojson] = useState(EMPTY_MAP_GEO_DATA);
   const [mapDataVersion, setMapDataVersion] = useState(0);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
+  // Igra se lahko začne šele, ko so na zemljevidu obrisi držav, sicer odgovorov ne bi bilo mogoče označiti
+  const isMapReady = isMapLoaded && geojson.features.length > 0;
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
@@ -176,7 +178,7 @@ function Game() {
     }
   };
 
-  const selectMapLocation = (data: EuropeMapClickEvent) => {
+  const selectMapLocation = (data: WorldMapClickEvent) => {
     if (game.phase !== 'started' || isCountryGuess || isAnswerSubmitted || checkingAnswer.current) {
       return;
     }
@@ -421,7 +423,7 @@ function Game() {
       })
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
-          setMapError(gameText.errors.mapApiFallback(errorMessage(error)));
+          setMapError(gameText.errors.mapUnavailable(errorMessage(error)));
         }
       });
 
@@ -431,7 +433,7 @@ function Game() {
   return (
     <main className={styles.shell}>
       <div className={styles.map}>
-        <EuropeMap
+        <WorldMap
           key={mapDataVersion}
           ref={mapRef}
           geojson={geojson}
@@ -447,13 +449,13 @@ function Game() {
             <div className={styles.startButton}>
               <GameButton
                 type="start"
-                disabled={!isMapLoaded}
+                disabled={!isMapReady}
                 onClick={() => {
                   setIsHelpOpen(false);
                   start();
                 }}
               />
-              {!isMapLoaded && (
+              {!isMapReady && !mapError && (
                 <LoadingSpinner
                   className={styles.startSpinner}
                   role="status"

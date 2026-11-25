@@ -1,5 +1,4 @@
-import type { Feature, FeatureCollection, GeoJsonProperties, Geometry, Position } from 'geojson';
-import europeGeoData from './europe.geo.json';
+import type { Feature, GeoJsonProperties, Geometry, Position } from 'geojson';
 import { requestJson } from './api';
 import type { MapGeoData } from './types';
 
@@ -69,7 +68,8 @@ const parseMapGeoData = (value: unknown): MapGeoData => {
   return value;
 };
 
-export const getBundledMapGeoData = (): MapGeoData => europeGeoData as FeatureCollection;
+// Prazen zemljevid, dokler obrisi držav ne pridejo iz API-ja
+export const EMPTY_MAP_GEO_DATA: MapGeoData = { type: 'FeatureCollection', features: [] };
 
 export const getMapGeoData = async (signal?: AbortSignal): Promise<MapGeoData> => {
   const data = await requestJson('/geojson', { signal });

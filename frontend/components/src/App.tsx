@@ -4,11 +4,12 @@ import './App.css';
 import './theme.css';
 import Card from './components/Card';
 import CardsModal from './components/CardsModal';
-import EuropeMap, {
-  type EuropeMapClickEvent,
-  type EuropeMapDisplay,
-  type EuropeMapRefHandle,
-} from './components/EuropeMap';
+import { WORLD_MAP_VIEWS, type WorldMapView } from './components/worldMapViews';
+import WorldMap, {
+  type WorldMapClickEvent,
+  type WorldMapDisplay,
+  type WorldMapRefHandle,
+} from './components/WorldMap';
 import FloatingPanel, { type FloatingPanelPosition } from './components/FloatingPanel';
 import GameButton, { type GameButtonType } from './components/GameButton';
 import GameplayInstructions from './components/GameplayInstructions';
@@ -18,7 +19,9 @@ import Overlay from './components/Overlay';
 import PlayerScore from './components/PlayerScore';
 import QuestionPanel, { type QuestionFeedback } from './components/QuestionPanel';
 import ResultSummary, { type ResultSummaryContent } from './components/ResultSummary';
-import europeGeoJson from '../../ui/api/europe.geo.json';
+// Demo vzame obrise držav iz lokalnega API-ja, ki mora teči na privzetih vratih
+const DEMO_GEOJSON_URL = 'http://localhost:8080/api/geojson';
+const EMPTY_GEOJSON: FeatureCollection<Geometry, GeoJsonProperties> = { type: 'FeatureCollection', features: [] };
 import styles from './App.module.css';
 import {setWorkerUrl} from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
@@ -94,14 +97,29 @@ const App = () => {
   const [isCardsModalOpen, setIsCardsModalOpen] = useState(false);
   const [isInstructionsOpen, setIsInstructionsOpen] = useState(false);
   const [floatingPosition, setFloatingPosition] = useState<FloatingPanelPosition>('top-right');
-  const [mapDisplay, setMapDisplay] = useState<EuropeMapDisplay>({ country: true, city: true });
+  const [mapDisplay, setMapDisplay] = useState<WorldMapDisplay>({ country: true, city: true });
+  const [mapView, setMapView] = useState<WorldMapView>('Europe');
+  const [geojson, setGeojson] = useState(EMPTY_GEOJSON);
+  const [geojsonVersion, setGeojsonVersion] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(DEMO_GEOJSON_URL, { signal: controller.signal })
+      .then((response) => response.json() as Promise<FeatureCollection<Geometry, GeoJsonProperties>>)
+      .then((data) => {
+        setGeojson(data);
+        setGeojsonVersion((version) => version + 1);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
   const [mapMessage, setMapMessage] = useState('Click a country to place a marker and inspect the map event.');
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string>();
   const [feedback, setFeedback] = useState<QuestionFeedback>();
   const [questionMessage, setQuestionMessage] = useState('Choose an answer to try the question flow.');
   const [summaryMessage, setSummaryMessage] = useState('The result summary is rendered with sample answers.');
-  const mapRef = useRef<EuropeMapRefHandle>(null);
+  const mapRef = useRef<WorldMapRefHandle>(null);
 
   const currentQuestion = QUESTION_DEMOS[questionIndex];
 
@@ -114,7 +132,7 @@ const App = () => {
     return () => window.clearTimeout(timeout);
   }, [isSpinnerOpen]);
 
-  const handleMapClick = ({ country, city, lngLat }: EuropeMapClickEvent) => {
+  const handleMapClick = ({ country, city, lngLat }: WorldMapClickEvent) => {
     const place = city ? `${city}, ${country ?? 'Europe'}` : (country ?? 'Map location');
     mapRef.current?.clear();
     setMapMessage(`${place} · ${lngLat.lat.toFixed(2)}, ${lngLat.lng.toFixed(2)}`);
@@ -316,9 +334,9 @@ const App = () => {
               <div className={styles.sampleHeader}>
                 <div>
                   <p className={styles.sampleEyebrow}>MAPLIBRE · CLICK ANY COUNTRY</p>
-                  <h3>EuropeMap</h3>
+                  <h3>WorldMap</h3>
                 </div>
-                <span className={styles.componentTag}>EuropeMap</span>
+                <span className={styles.componentTag}>WorldMap</span>
               </div>
               <div className={styles.mapToolbar}>
                 <label>
@@ -351,19 +369,31 @@ const App = () => {
                   />{' '}
                   Navigation
                 </label>
+                <label>
+                  View{' '}
+                  <select value={mapView} onChange={(event) => setMapView(event.target.value as WorldMapView)}>
+                    {(Object.keys(WORLD_MAP_VIEWS) as WorldMapView[]).map((view) => (
+                      <option key={view} value={view}>
+                        {view}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </div>
               <div className={styles.mapFrame}>
-                <EuropeMap
+                <WorldMap
+                  key={geojsonVersion}
                   ref={mapRef}
-                  geojson={europeGeoJson as FeatureCollection<Geometry, GeoJsonProperties>}
+                  geojson={geojson}
                   display={mapDisplay}
+                  view={mapView}
                   style={{ width: '100%', height: '100%' }}
                   onClick={handleMapClick}
                 />
                 <PlayerScore name="Explorer" points={120} pointsLabel="POINTS" />
                 <FloatingPanel position="bottom-center" className={styles.mapCaption}>
                   <span className={styles.mapCaptionDot} />
-                  <span>EUROPE · LIVE MAP</span>
+                  <span>{mapView.toUpperCase()} · LIVE MAP</span>
                 </FloatingPanel>
               </div>
               <p className={styles.inlineStatus} aria-live="polite">

@@ -54,6 +54,8 @@ const features = source.features
       code: String(properties.ADM0_A3),
       continent: String(properties.CONTINENT),
       subregion: String(properties.SUBREGION),
+      // Natural Earth barve izbere tako, da sosednji državi nimata iste (vrednosti 1–7)
+      mapColor: Number(properties.MAPCOLOR7),
     },
     geometry: roundGeometry(geometry!),
   }))
