@@ -45,6 +45,8 @@ API je na voljo na `http://localhost:8080/api`.
 
 Teste (Vitest) zaženeš z `npm test`, baza zanje ne rabi teči.
 
+Obrisi držav v `src/data/world.geo.json` so iz [Natural Earth](https://www.naturalearthdata.com/) (1:50m, javna domena). Datoteko ponovno zgradiš s `npx tsx scripts/buildWorldGeo.ts <pot-do-ne_50m_admin_0_countries.geojson>`.
+
 | Endpoint | Kaj naredi |
 | --- | --- |
 | `POST /api/auth/register` | Ustvari račun in vrne žeton ter uporabnika |
@@ -52,6 +54,7 @@ Teste (Vitest) zaženeš z `npm test`, baza zanje ne rabi teči.
 | `GET /api/auth/me` | Vrne prijavljenega uporabnika, potreben je žeton |
 | `GET /api/questions?type=cities\|countries` | Vrne 10 naključnih vprašanj brez pravilnega odgovora |
 | `POST /api/questions/check` | Preveri odgovor ter vrne pravilni odgovor in točke |
+| `GET /api/geojson?continent=Europe` | Vrne obrise držav (GeoJSON), brez parametra za cel svet |
 | `POST /api/country-guess/games` | Ustvari igro Ugotovi državo z 10 naključnimi državami |
 | `POST /api/country-guess/games/:id/guess` | Preveri odgovor za trenutno državo, ime razkrije šele pri pravilnem odgovoru |
 | `POST /api/country-guess/games/:id/skip` | Preskoči trenutno državo in razkrije njeno ime |
@@ -152,7 +155,7 @@ Za podpisovanje žetonov je potrebna nastavitev `JWT_SECRET` z vsaj 32 znaki, br
 | `fact` | text | Zanimivost, prikazana po odgovoru, pri `guess_country` je prazna |
 | `answer` | text | Besedilni odgovor, samo pri `guess_country` |
 | `lng`, `lat` | double precision | Pravilni odgovor, API ga razkrije šele po oddaji |
-| `country` | text | Ime v `src/data/europe.geo.json`, ko je odgovor država |
+| `country` | text | Ime v `src/data/world.geo.json`, ko je odgovor država |
 
 Vprašanja so v `src/db/seedQuestions.ts`. Igra zaenkrat uporablja samo kategoriji `capitals` (način `cities`) in `countries`. Ostale kategorije so `cities`, `landforms`, `seas`, `islands`, `lakes`, `rivers`, `basins` in `guess_country`. Pri rekah, gorstvih, morjih in povodjih so koordinate le približna točka, zato bodo te kategorije za točkovanje potrebovale prave oblike.
 

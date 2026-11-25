@@ -12,7 +12,7 @@ export const seedGuessCountries: NewGuessCountry[] = [
   {
     id: 8,
     name: "Ciper",
-    mapCountries: ["Cyprus", "Northern Cyprus", "Cyprus No Mans Area"],
+    mapCountries: ["Cyprus", "Northern Cyprus"],
   },
   { id: 9, name: "Črna gora", mapCountries: ["Montenegro"] },
   { id: 10, name: "Češka", mapCountries: ["Czechia"], aliases: ["Češka republika"] },
