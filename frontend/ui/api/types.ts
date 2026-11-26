@@ -37,6 +37,8 @@ export interface Question {
   prompt: string;
   hint: string;
   fact: string;
+  category?: QuestionCategory;
+  maturaOnly?: boolean;
   locationName?: string;
 }
 
@@ -89,9 +91,46 @@ export interface CountryGuessResult {
   }[];
 }
 
-export enum QuestionType {
-  COUNTRIES = 'countries',
-  CITIES = 'cities',
+// Kategorije vprašanj, ki se igrajo na zemljevidu (ujemajo se z backendom)
+export const QUESTION_CATEGORIES = [
+  'capitals',
+  'countries',
+  'cities',
+  'landforms',
+  'seas',
+  'islands',
+  'lakes',
+  'rivers',
+  'basins',
+] as const;
+
+export type QuestionCategory = (typeof QUESTION_CATEGORIES)[number];
+
+export interface TopicCategory {
+  category: QuestionCategory;
+  questionCount: number;
+}
+
+// Sklop učnega načrta, npr. Južna Evropa
+export interface CurriculumTopic {
+  id: string;
+  name: string;
+  mapView: string;
+  questionCount: number;
+  categories: TopicCategory[];
+}
+
+// Tema učnega načrta, npr. Geografija Evrope
+export interface CurriculumTheme {
+  id: string;
+  name: string;
+  topics: CurriculumTopic[];
+}
+
+export interface QuestionSelection {
+  topicId: string;
+  // Brez kategorije pridejo vprašanja iz vseh kategorij sklopa
+  category: QuestionCategory | null;
 }
 
 export type GeoJsonPosition = Position;

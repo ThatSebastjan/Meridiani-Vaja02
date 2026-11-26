@@ -2,20 +2,10 @@ import type { LngLat } from '@/api/types';
 
 export const gameText = {
   metadata: {
-    title: 'Meridiani | Razišči Evropo',
-    description: 'Razišči Evropo z interaktivnimi kvizi na zemljevidu.',
+    title: 'Meridiani | Razišči svet',
+    description: 'Geografija za gimnazijce z interaktivnimi kvizi na zemljevidu.',
   },
   modes: {
-    capitalCities: {
-      name: 'Glavna mesta',
-      description: 'Razišči glavna mesta Evrope.',
-      icon: '🏙️',
-    },
-    countriesAndRegions: {
-      name: 'Države in regije',
-      description: 'Odkrij države in njihove regije.',
-      icon: '🗺️',
-    },
     guessCountry: {
       name: 'Ugotovi državo',
       description: 'Na zemljevidu je označena država. Čim hitreje vpiši njeno ime.',
@@ -24,6 +14,28 @@ export const gameText = {
     startAction: 'Začni igrati',
     loadingAction: 'Nalaganje vprašanj…',
     actionArrow: '→',
+  },
+  topics: {
+    loading: 'Nalaganje sklopov…',
+    questionCount: (count: number) => `${count} ${count === 1 ? 'vprašanje' : count === 2 ? 'vprašanji' : count < 5 ? 'vprašanja' : 'vprašanj'}`,
+    chooseAction: 'Izberi',
+    allCategories: 'Vse kategorije',
+    allCategoriesDescription: 'Mešana vprašanja iz celotnega sklopa.',
+    allCategoriesIcon: '🧭',
+    challengesTheme: 'Izzivi',
+    categoryTitle: (topic: string) => topic,
+    categoryDescription: 'Izberi, kaj želiš vaditi, ali igraj vse kategorije skupaj.',
+  },
+  categories: {
+    capitals: { name: 'Glavna mesta', icon: '🏛️' },
+    countries: { name: 'Države', icon: '🗺️' },
+    cities: { name: 'Mesta', icon: '🏙️' },
+    landforms: { name: 'Relief', icon: '⛰️' },
+    seas: { name: 'Morja in ožine', icon: '🌊' },
+    islands: { name: 'Otoki', icon: '🏝️' },
+    lakes: { name: 'Jezera', icon: '💧' },
+    rivers: { name: 'Reke', icon: '〰️' },
+    basins: { name: 'Povodja', icon: '🧩' },
   },
   map: {
     loadingState: 'Nalaganje zemljevida…',
@@ -82,6 +94,7 @@ export const gameText = {
       `Obrisov držav ni bilo mogoče naložiti, zato igre še ne moreš začeti. Osveži stran. ${error}`,
     noQuestions: 'Za ta način igre še ni na voljo vprašanj.',
     loadQuestions: (error: string) => `Vprašanj ni bilo mogoče naložiti. ${error}`,
+    loadTopics: (error: string) => `Sklopov ni bilo mogoče naložiti. ${error}`,
     checkAnswer: (error: string) => `Odgovora ni bilo mogoče preveriti. ${error}`,
     updateGame: (error: string) => `Igre ni bilo mogoče posodobiti. ${error}`,
   },
@@ -93,12 +106,12 @@ export const gameText = {
   instructions: {
     backLabel: 'Nazaj',
     eyebrow: 'KAKO IGRATI',
-    title: 'Razišči Evropo, vprašanje za vprašanjem.',
+    title: 'Razišči svet, vprašanje za vprašanjem.',
     description: 'Izberi izziv, poišči odgovor na zemljevidu in ga oddaj za točke.',
     steps: [
       {
         title: 'Izberi izziv.',
-        description: 'Za začetek izberi način igre.',
+        description: 'Za začetek izberi sklop iz učnega načrta ali izziv.',
       },
       {
         title: 'Poišči odgovor.',
@@ -117,9 +130,9 @@ export const gameText = {
     pausedEyebrow: 'IGRA JE ZAČASNO USTAVLJENA',
     readyEyebrow: 'SI PRIPRAVLJEN NA RAZISKOVANJE?',
     pausedTitle: 'Igra je začasno ustavljena',
-    chooseModeTitle: 'Izberi način igre',
+    chooseModeTitle: 'Izberi sklop',
     pausedDescription: 'Nadaljuj trenutno igro ali začni novo.',
-    chooseModeDescription: 'Izberi izziv in začni raziskovati Evropo.',
+    chooseModeDescription: 'Sklopi sledijo učnemu načrtu za geografijo v gimnaziji.',
     resume: 'Nadaljuj igro',
     newGame: 'Začni novo igro',
   },

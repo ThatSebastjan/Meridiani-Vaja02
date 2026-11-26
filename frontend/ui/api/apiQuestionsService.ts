@@ -1,10 +1,13 @@
 import { requestJson } from './api';
+import { QUESTION_CATEGORIES } from './types';
 import type {
   CheckQuestionAnswer,
   LngLat,
   Question,
   QuestionAnswerFeedback,
-  QuestionType,
+  CurriculumTheme,
+  QuestionCategory,
+  QuestionSelection,
 } from './types';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -17,6 +20,27 @@ const isLngLat = (value: unknown): value is LngLat =>
   typeof value.lat === 'number' &&
   Number.isFinite(value.lat);
 
+const isQuestionCategory = (value: unknown): value is QuestionCategory =>
+  typeof value === 'string' && (QUESTION_CATEGORIES as readonly string[]).includes(value);
+
+const isTheme = (value: unknown): value is CurriculumTheme =>
+  isRecord(value) &&
+  typeof value.id === 'string' &&
+  typeof value.name === 'string' &&
+  Array.isArray(value.topics) &&
+  value.topics.every(
+    (topic) =>
+      isRecord(topic) &&
+      typeof topic.id === 'string' &&
+      typeof topic.name === 'string' &&
+      typeof topic.mapView === 'string' &&
+      typeof topic.questionCount === 'number' &&
+      Array.isArray(topic.categories) &&
+      topic.categories.every(
+        (entry) => isRecord(entry) && isQuestionCategory(entry.category) && typeof entry.questionCount === 'number',
+      ),
+  );
+
 const isCorrectness = (value: unknown): value is QuestionAnswerFeedback['correctness'] =>
   value === 'yes' || value === 'no' || value === 'partially';
 
@@ -26,9 +50,10 @@ const isQuestion = (value: unknown): value is Question =>
   Number.isFinite(value.id) &&
   typeof value.prompt === 'string' &&
   typeof value.hint === 'string' &&
-  typeof value.fact === 'string' && 
-  (typeof value.locationName === 'undefined' ||
-  typeof value.locationName === 'string');
+  typeof value.fact === 'string' &&
+  (typeof value.locationName === 'undefined' || typeof value.locationName === 'string') &&
+  (typeof value.category === 'undefined' || isQuestionCategory(value.category)) &&
+  (typeof value.maturaOnly === 'undefined' || typeof value.maturaOnly === 'boolean');
 
 export const checkQuestionAnswer = async (
   checkQuestionAnswer: CheckQuestionAnswer,
@@ -59,8 +84,21 @@ export const checkQuestionAnswer = async (
   };
 };
 
-export const getQuestionsForType = async (type: QuestionType): Promise<Question[]> => {
-  const query = new URLSearchParams({ type });
+export const getTopics = async (): Promise<CurriculumTheme[]> => {
+  const data = await requestJson('/topics');
+
+  if (!Array.isArray(data) || !data.every(isTheme)) {
+    throw new TypeError('Invalid topics returned by the API');
+  }
+
+  return data;
+};
+
+export const getQuestionsForTopic = async ({ topicId, category }: QuestionSelection): Promise<Question[]> => {
+  const query = new URLSearchParams({ topic: topicId });
+  if (category) {
+    query.set('category', category);
+  }
   const data = await requestJson(`/questions?${query}`);
 
   if (!Array.isArray(data) || !data.every(isQuestion)) {

@@ -1,0 +1,56 @@
+.eyebrow {
+  margin-bottom: 0.6rem;
+  color: #526bc0;
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  margin-bottom: 1rem;
+  border-radius: 0.85rem;
+  background: #edf2ff;
+  font-size: 1.35rem;
+}
+
+.title {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.description {
+  margin-top: 0.45rem;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.action {
+  margin-top: auto;
+  padding-top: 1.25rem;
+  color: var(--color-primary);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.status {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .icon {
+    margin-bottom: 0.7rem;
+  }
+
+  .action {
+    padding-top: 0.8rem;
+  }
+}

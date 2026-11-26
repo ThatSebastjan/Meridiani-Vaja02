@@ -8,7 +8,6 @@ import type {
   WorldMapRefHandle,
 } from '@meridiani/components';
 import {
-  Card,
   CardsModal,
   CountryGuessPanel,
   FloatingPanel,
@@ -34,9 +33,18 @@ import {
   skipCountry,
 } from '@/service/countryGuessService';
 import { getMapGeoData } from '@/service/geoService';
-import { checkQuestionAnswer, getQuestionsForType } from '@/service/questionsService';
+import { checkQuestionAnswer, getQuestionsForTopic, getTopics } from '@/service/questionsService';
+import type { CurriculumTheme, CurriculumTopic, QuestionCategory } from '@/api/types';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
-import { GAME_MODES, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
+import {
+  COUNTRY_GUESS_MODE,
+  topicGameMode,
+  type GameMode,
+  type GamePhase,
+  type QuestionResult,
+  useGame,
+} from './useGame';
+import TopicPicker from './TopicPicker';
 import { useAuth } from './useAuth';
 import AccountControls from './AccountControls';
 import AuthDialog from './AuthDialog';
@@ -80,6 +88,10 @@ function Game() {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
+  const [themes, setThemes] = useState<CurriculumTheme[] | null>(null);
+  const [topicsError, setTopicsError] = useState<string | null>(null);
+  // Sklop, za katerega igralec izbira kategorijo (drugi korak izbire)
+  const [selectedTopic, setSelectedTopic] = useState<CurriculumTopic | null>(null);
   const gameState = game.phase;
   const display = game.activeMode?.display ?? DEFAULT_DISPLAY;
   const currentQuestion = game.questions[game.questionIndex];
@@ -95,7 +107,9 @@ function Game() {
       ? currentQuestion.mapCountries
       : null;
   const lastResult = game.questionResults[game.questionResults.length - 1];
-  const notices = [mapError, game.error].filter(
+  const mapView =
+    game.activeMode?.mapView ?? (selectedTopic ? topicGameMode(selectedTopic, null).mapView : COUNTRY_GUESS_MODE.mapView);
+  const notices = [mapError, topicsError, game.error].filter(
     (notice): notice is string => notice !== null,
   );
 
@@ -121,7 +135,11 @@ function Game() {
     dispatch({ type: 'phase', phase: 'selecting' });
   };
 
-  const back = () => resetGame('ready');
+  const back = () => {
+    setSelectedTopic(null);
+    resetGame('ready');
+  };
+  const backFromSelection = () => (selectedTopic ? setSelectedTopic(null) : back());
   const stop = () => {
     if (isCountryGuess) {
       void finishCountryGuess();
@@ -157,7 +175,8 @@ function Game() {
     dispatch({ type: 'loading', modeId: mode.id });
     try {
       const countryGuessGame = mode.kind === 'countryGuess' ? await createCountryGuessGame() : null;
-      const questions = mode.kind === 'countryGuess' ? (countryGuessGame?.questions ?? []) : await getQuestionsForType(mode.type);
+      const questions =
+        mode.kind === 'countryGuess' ? (countryGuessGame?.questions ?? []) : await getQuestionsForTopic(mode.selection);
       if (requestId !== modeRequestId.current) return;
       if (questions.length === 0) {
         dispatch({ type: 'error', message: gameText.errors.noQuestions });
@@ -177,6 +196,9 @@ function Game() {
       }
     }
   };
+
+  const selectCategory = (topic: CurriculumTopic, category: QuestionCategory | null) =>
+    void selectMode(topicGameMode(topic, category));
 
   const selectMapLocation = (data: WorldMapClickEvent) => {
     if (game.phase !== 'started' || isCountryGuess || isAnswerSubmitted || checkingAnswer.current) {
@@ -411,6 +433,20 @@ function Game() {
   }, [highlightedCountries]);
 
   useEffect(() => {
+    let isCurrent = true;
+    void getTopics()
+      .then((loadedThemes) => {
+        if (isCurrent) setThemes(loadedThemes);
+      })
+      .catch((error: unknown) => {
+        if (isCurrent) setTopicsError(gameText.errors.loadTopics(errorMessage(error)));
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
+  useEffect(() => {
     const controller = new AbortController();
     void getMapGeoData(controller.signal)
       .then((mapData) => {
@@ -438,6 +474,7 @@ function Game() {
           ref={mapRef}
           geojson={geojson}
           display={display}
+          view={mapView}
           style={{ width: '100vw', height: '100vh' }}
           onClick={selectMapLocation}
           onLoaded={() => setIsMapLoaded(true)}
@@ -576,14 +613,26 @@ function Game() {
         backButton={
           gameState === 'selecting'
             ? {
-                onClick: back,
+                onClick: backFromSelection,
                 label: gameText.controls.back,
               }
             : undefined
         }
         eyebrow={isPaused ? gameText.controls.pausedEyebrow : gameText.controls.readyEyebrow}
-        title={isPaused ? gameText.controls.pausedTitle : gameText.controls.chooseModeTitle}
-        description={isPaused ? gameText.controls.pausedDescription : gameText.controls.chooseModeDescription}
+        title={
+          isPaused
+            ? gameText.controls.pausedTitle
+            : selectedTopic
+              ? gameText.topics.categoryTitle(selectedTopic.name)
+              : gameText.controls.chooseModeTitle
+        }
+        description={
+          isPaused
+            ? gameText.controls.pausedDescription
+            : selectedTopic
+              ? gameText.topics.categoryDescription
+              : gameText.controls.chooseModeDescription
+        }
         footer={
           game.activeMode && (
             <div className={styles.pauseActions}>
@@ -593,18 +642,17 @@ function Game() {
           )
         }
       >
-        {!game.activeMode &&
-          GAME_MODES.map((mode) => (
-            <Card key={mode.name} onClick={() => void selectMode(mode)}>
-              <span className={styles.cardIcon}>{mode.icon}</span>
-              <span className={styles.cardTitle}>{mode.name}</span>
-              <span className={styles.cardDescription}>{mode.description}</span>
-              <span className={styles.cardAction}>
-                {game.loadingModeId === mode.id ? gameText.modes.loadingAction : gameText.modes.startAction}
-                {game.loadingModeId !== mode.id && <span> {gameText.modes.actionArrow}</span>}
-              </span>
-            </Card>
-          ))}
+        {!game.activeMode && (
+          <TopicPicker
+            themes={themes}
+            selectedTopic={selectedTopic}
+            loadingModeId={game.loadingModeId}
+            onSelectTopic={setSelectedTopic}
+            onSelectCategory={selectCategory}
+            onSelectCountryGuess={() => void selectMode(COUNTRY_GUESS_MODE)}
+            countryGuessModeId={COUNTRY_GUESS_MODE.id}
+          />
+        )}
       </CardsModal>
       {isAuthOpen && (
         <AuthDialog onClose={() => setIsAuthOpen(false)} onLogin={auth.login} onRegister={auth.register} />

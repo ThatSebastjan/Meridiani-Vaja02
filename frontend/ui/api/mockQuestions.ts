@@ -1,13 +1,15 @@
-import { QuestionType } from "./types";
 import type {
   CheckQuestionAnswer,
+  CurriculumTheme,
+  QuestionCategory,
+  QuestionSelection,
   LngLat,
   Question,
   QuestionAnswerFeedback,
 } from "./types";
 
 type MockQuestion = Question & {
-  type: QuestionType;
+  category: QuestionCategory;
   correctAnswer: LngLat;
   country?: string;
 };
@@ -15,7 +17,7 @@ type MockQuestion = Question & {
 const MOCK_QUESTIONS: readonly MockQuestion[] = [
   {
     id: 101,
-    type: QuestionType.CITIES,
+    category: "capitals",
     prompt: "Katero mesto je glavno mesto Francije?",
     hint: "Išči na severu Francije, v bližini reke Sene.",
     fact: "V Parizu se nahajata Eifflov stolp in muzej Louvre.",
@@ -25,7 +27,7 @@ const MOCK_QUESTIONS: readonly MockQuestion[] = [
   },
   {
     id: 102,
-    type: QuestionType.CITIES,
+    category: "capitals",
     prompt: "Katero mesto je glavno mesto Madžarske?",
     hint: "Išči ob reki Donavi v osrednji Evropi.",
     fact: "Budim in Pešta sta se leta 1873 združila v eno mesto.",
@@ -35,7 +37,7 @@ const MOCK_QUESTIONS: readonly MockQuestion[] = [
   },
   {
     id: 103,
-    type: QuestionType.CITIES,
+    category: "capitals",
     prompt: "Katero mesto je glavno mesto Slovenije?",
     hint: "Išči med Alpami in Jadranskim morjem.",
     fact: "Ljubljanski zmaj je eden najbolj prepoznavnih simbolov mesta.",
@@ -45,7 +47,7 @@ const MOCK_QUESTIONS: readonly MockQuestion[] = [
   },
   {
     id: 201,
-    type: QuestionType.COUNTRIES,
+    category: "countries",
     prompt: "Izberi točko znotraj Portugalske.",
     hint: "Poišči državo na zahodnem robu Iberskega polotoka.",
     fact: "Portugalska je najzahodnejša država celinske Evrope.",
@@ -55,7 +57,7 @@ const MOCK_QUESTIONS: readonly MockQuestion[] = [
   },
   {
     id: 202,
-    type: QuestionType.COUNTRIES,
+    category: "countries",
     prompt: "Izberi točko znotraj Francije.",
     hint: "Poišči državo zahodno od Nemčije in severno od Španije.",
     fact: "Celinsko Francijo zaradi njene oblike pogosto imenujejo šesterokotnik.",
@@ -65,7 +67,7 @@ const MOCK_QUESTIONS: readonly MockQuestion[] = [
   },
   {
     id: 203,
-    type: QuestionType.COUNTRIES,
+    category: "countries",
     prompt: "Izberi točko znotraj Hrvaške.",
     hint: "Poišči državo ob Jadranskem morju, vzhodno od Italije.",
     fact: "Hrvaška ima ob jadranski obali več kot tisoč otokov.",
@@ -88,18 +90,47 @@ const distanceInKilometers = (first: LngLat, second: LngLat) => {
   return 6371 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
 };
 
-export const getMockQuestionsForType = async (
-  type: QuestionType,
-): Promise<Question[]> =>
-  MOCK_QUESTIONS.filter((question) => question.type === type).map(
-    ({ id, prompt, hint, fact, locationName }) => ({
-      id,
-      prompt,
-      hint,
-      fact,
-      locationName,
-    }),
-  );
+const MOCK_TOPIC_ID = "evropa-okvir";
+
+const categoryCount = (category: QuestionCategory) =>
+  MOCK_QUESTIONS.filter((question) => question.category === category).length;
+
+// Testni podatki imajo en sklop z glavnimi mesti in državami
+export const getMockTopics = async (): Promise<CurriculumTheme[]> => [
+  {
+    id: "evropa",
+    name: "Geografija Evrope",
+    topics: [
+      {
+        id: MOCK_TOPIC_ID,
+        name: "Geografski okvir Evrope",
+        mapView: "Europe",
+        questionCount: MOCK_QUESTIONS.length,
+        categories: (["capitals", "countries"] as const).map((category) => ({
+          category,
+          questionCount: categoryCount(category),
+        })),
+      },
+    ],
+  },
+];
+
+export const getMockQuestionsForTopic = async ({
+  topicId,
+  category,
+}: QuestionSelection): Promise<Question[]> =>
+  topicId !== MOCK_TOPIC_ID
+    ? []
+    : MOCK_QUESTIONS.filter((question) => !category || question.category === category).map(
+        ({ id, prompt, hint, fact, locationName, category: questionCategory }) => ({
+          id,
+          prompt,
+          hint,
+          fact,
+          locationName,
+          category: questionCategory,
+        }),
+      );
 
 const MAX_POINTS = 1000;
 

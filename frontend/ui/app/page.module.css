@@ -145,36 +145,9 @@ button.account:focus-visible,
   gap: 0.75rem;
 }
 
-.cardIcon {
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  place-items: center;
-  margin-bottom: 1rem;
-  border-radius: 0.85rem;
-  background: #edf2ff;
-  font-size: 1.35rem;
-}
 
-.cardTitle {
-  font-size: 1rem;
-  font-weight: 800;
-}
 
-.cardDescription {
-  margin-top: 0.45rem;
-  color: var(--color-muted);
-  font-size: 0.82rem;
-  line-height: 1.5;
-}
 
-.cardAction {
-  margin-top: auto;
-  padding-top: 1.25rem;
-  color: var(--color-primary);
-  font-size: 0.82rem;
-  font-weight: 800;
-}
 
 .notices {
   position: absolute;
@@ -221,13 +194,7 @@ button.account:focus-visible,
 }
 
 @media (max-width: 600px) {
-  .cardIcon {
-    margin-bottom: 0.7rem;
-  }
 
-  .cardAction {
-    padding-top: 0.8rem;
-  }
 
   .gameControls {
     gap: 0.4rem;

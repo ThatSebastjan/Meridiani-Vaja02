@@ -1,40 +1,58 @@
 import { useReducer } from "react";
 import type { QuestionFeedback } from "@meridiani/components";
-import type { ReactNode } from "react";
-import { QuestionType, type CountryGuessQuestion, type LngLat, type Question } from "@/api/types";
-import type { WorldMapDisplay } from "@meridiani/components";
+import type {
+  CountryGuessQuestion,
+  CurriculumTopic,
+  LngLat,
+  Question,
+  QuestionCategory,
+  QuestionSelection,
+} from "@/api/types";
+import { WORLD_MAP_VIEWS, type WorldMapDisplay, type WorldMapView } from "@meridiani/components";
 import { gameText } from "./gameText";
 
-export const GAME_MODES = [
-  {
-    id: 1,
-    kind: "map",
-    ...gameText.modes.capitalCities,
-    type: QuestionType.CITIES,
-    display: { country: true },
-  },
-  {
-    id: 2,
-    kind: "map",
-    ...gameText.modes.countriesAndRegions,
-    type: QuestionType.COUNTRIES,
-    display: { city: true },
-  },
-  {
-    id: 3,
-    kind: "countryGuess",
-    ...gameText.modes.guessCountry,
-    display: {},
-  },
-] satisfies ({
-  id: number;
+// Igra na zemljevidu z vprašanji iz izbranega sklopa učnega načrta
+export type TopicGameMode = {
+  kind: "map";
+  id: string;
+  name: string;
+  selection: QuestionSelection;
+  mapView: WorldMapView;
+  display: WorldMapDisplay;
+};
+
+export type CountryGuessGameMode = {
+  kind: "countryGuess";
+  id: string;
   name: string;
   description: string;
   icon: string;
+  mapView: WorldMapView;
   display: WorldMapDisplay;
-} & ({ kind: "map"; type: QuestionType } | { kind: "countryGuess" }))[];
+};
 
-export type GameMode = (typeof GAME_MODES)[number];
+export type GameMode = TopicGameMode | CountryGuessGameMode;
+
+export const COUNTRY_GUESS_MODE: CountryGuessGameMode = {
+  kind: "countryGuess",
+  id: "country-guess",
+  ...gameText.modes.guessCountry,
+  mapView: "Europe",
+  display: {},
+};
+
+const isWorldMapView = (value: string): value is WorldMapView => Object.hasOwn(WORLD_MAP_VIEWS, value);
+
+export const topicGameMode = (topic: CurriculumTopic, category: QuestionCategory | null): TopicGameMode => ({
+  kind: "map",
+  id: `${topic.id}:${category ?? "all"}`,
+  name: category ? `${topic.name} · ${gameText.categories[category].name}` : topic.name,
+  selection: { topicId: topic.id, category },
+  // Neznan pogled iz API-ja ne sme podreti zemljevida
+  mapView: isWorldMapView(topic.mapView) ? topic.mapView : "World",
+  display: { country: true },
+});
+
 export type GamePhase = "ready" | "selecting" | "started" | "paused" | "completed";
 
 export type QuestionResult = {
@@ -58,7 +76,7 @@ export type GameData = {
   selectedAnswer: string | null;
   selectedCoordinates: LngLat | null;
   questionIndex: number;
-  loadingModeId: number | null;
+  loadingModeId: string | null;
   error: string | null;
   elapsedMs: number;
   countryGuessGameId: string | null;
@@ -68,7 +86,7 @@ export type GameAction =
   | { type: "reset"; phase: GamePhase }
   | { type: "phase"; phase: GamePhase }
   | { type: "error"; message: string | null }
-  | { type: "loading"; modeId: number | null }
+  | { type: "loading"; modeId: string | null }
   | { type: "modeLoaded"; mode: GameMode; questions: GameData["questions"]; countryGuessGameId?: string }
   | { type: "selectAnswer"; coordinates: LngLat; answer: string }
   | {

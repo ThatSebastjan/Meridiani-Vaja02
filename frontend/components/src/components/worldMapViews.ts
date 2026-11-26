@@ -6,7 +6,8 @@ export type WorldMapView =
   | 'North America'
   | 'South America'
   | 'Oceania'
-  | 'Antarctica';
+  | 'Antarctica'
+  | 'Slovenia';
 
 type CameraView = { center: [number, number]; zoom: number };
 
@@ -20,4 +21,5 @@ export const WORLD_MAP_VIEWS: Record<WorldMapView, CameraView> = {
   'South America': { center: [-60, -20], zoom: 2.6 },
   Oceania: { center: [145, -25], zoom: 2.7 },
   Antarctica: { center: [0, -80], zoom: 2.2 },
+  Slovenia: { center: [14.9, 46.12], zoom: 7.1 },
 };

@@ -1,32 +1,39 @@
 import {
   checkQuestionAnswer as checkApiQuestionAnswer,
-  getQuestionsForType as getApiQuestionsForType,
+  getQuestionsForTopic as getApiQuestionsForTopic,
+  getTopics as getApiTopics,
 } from "../api/apiQuestionsService";
 import {
   checkMockQuestionAnswer,
-  getMockQuestionsForType,
+  getMockQuestionsForTopic,
+  getMockTopics,
 } from "../api/mockQuestions";
 import type {
   CheckQuestionAnswer,
+  CurriculumTheme,
   Question,
   QuestionAnswerFeedback,
-  QuestionType,
+  QuestionSelection,
 } from "../api/types";
 
 const service = process.env.NEXT_PUBLIC_USE_MOCK_QUESTIONS === "true"
   ? {
       checkQuestionAnswer: checkMockQuestionAnswer,
-      getQuestionsForType: getMockQuestionsForType,
+      getQuestionsForTopic: getMockQuestionsForTopic,
+      getTopics: getMockTopics,
     }
   : {
       checkQuestionAnswer: checkApiQuestionAnswer,
-      getQuestionsForType: getApiQuestionsForType,
+      getQuestionsForTopic: getApiQuestionsForTopic,
+      getTopics: getApiTopics,
     };
 
 export const checkQuestionAnswer = (
   answer: CheckQuestionAnswer,
 ): Promise<QuestionAnswerFeedback> => service.checkQuestionAnswer(answer);
 
-export const getQuestionsForType = (
-  type: QuestionType,
-): Promise<Question[]> => service.getQuestionsForType(type);
+export const getTopics = (): Promise<CurriculumTheme[]> => service.getTopics();
+
+export const getQuestionsForTopic = (
+  selection: QuestionSelection,
+): Promise<Question[]> => service.getQuestionsForTopic(selection);
