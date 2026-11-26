@@ -1,12 +1,13 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db/index.js";
-import { questions } from "../db/schema.js";
+import { questionCategory, questions } from "../db/schema.js";
+import { topicExists } from "./topics.js";
 import { scoreAnswer, scoreCountryAnswer, type LngLat } from "../scoring.js";
 
 const QUESTIONS_PER_GAME = 10;
 
-// Način igre na frontendu in kategorija vprašanj, ki jo uporablja
+// Stari načini igre na frontendu in kategorija vprašanj, ki jo uporabljajo
 const gameModeCategories = {
   cities: "capitals",
   countries: "countries",
@@ -27,10 +28,42 @@ const isLngLat = (value: unknown): value is LngLat => {
 
 export const questionsRouter = Router();
 
+const PLAYABLE_CATEGORIES = questionCategory.enumValues.filter((category) => category !== "guess_country");
+type PlayableCategory = (typeof PLAYABLE_CATEGORIES)[number];
+
+const isPlayableCategory = (value: unknown): value is PlayableCategory =>
+  typeof value === "string" && (PLAYABLE_CATEGORIES as string[]).includes(value);
+
+// Pogoj za izbiro vprašanj: po sklopu učnega načrta (in po želji kategoriji) ali po starem načinu igre
+const questionFilter = async (query: Record<string, unknown>) => {
+  const { topic, category, type } = query;
+
+  if (topic !== undefined) {
+    if (typeof topic !== "string" || !(await topicExists(topic))) {
+      return { error: `Sklop ${String(topic)} ne obstaja` };
+    }
+    if (category !== undefined && !isPlayableCategory(category)) {
+      return { error: `Parameter category mora biti eden od: ${PLAYABLE_CATEGORIES.join(", ")}` };
+    }
+    return {
+      where: and(
+        eq(questions.topicId, topic),
+        category === undefined ? ne(questions.category, "guess_country") : eq(questions.category, category),
+      ),
+    };
+  }
+
+  if (isGameMode(type)) {
+    return { where: eq(questions.category, gameModeCategories[type]) };
+  }
+
+  return { error: `Podaj parameter topic ali type (${Object.keys(gameModeCategories).join(", ")})` };
+};
+
 questionsRouter.get("/", async (req, res) => {
-  const { type } = req.query;
-  if (!isGameMode(type)) {
-    res.status(400).json({ error: `Parameter type mora biti eden od: ${Object.keys(gameModeCategories).join(", ")}` });
+  const filter = await questionFilter(req.query);
+  if ("error" in filter) {
+    res.status(400).json({ error: filter.error });
     return;
   }
 
@@ -41,9 +74,11 @@ questionsRouter.get("/", async (req, res) => {
       prompt: questions.prompt,
       hint: questions.hint,
       fact: questions.fact,
+      category: questions.category,
+      maturaOnly: questions.maturaOnly,
     })
     .from(questions)
-    .where(eq(questions.category, gameModeCategories[type]))
+    .where(filter.where)
     .orderBy(sql`random()`)
     .limit(QUESTIONS_PER_GAME);
 

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   doublePrecision,
   integer,
   pgEnum,
@@ -46,6 +47,24 @@ export const questionCategory = pgEnum("question_category", [
   "guess_country",
 ]);
 
+// Teme in sklopi po učnem načrtu za geografijo v gimnaziji (2026), npr. Geografija Evrope → Južna Evropa
+export const themes = pgTable("themes", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  sortOrder: integer("sort_order").notNull(),
+});
+
+export const topics = pgTable("topics", {
+  id: text("id").primaryKey(),
+  themeId: text("theme_id")
+    .notNull()
+    .references(() => themes.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  sortOrder: integer("sort_order").notNull(),
+  // Pogled zemljevida, ki ga frontend nastavi ob izbiri sklopa (npr. Europe, Asia, Slovenia)
+  mapView: text("map_view").notNull(),
+});
+
 export const questions = pgTable("questions", {
   // Brez samodejnega štetja, ker seed določi stalne številke vprašanj
   id: integer("id").primaryKey(),
@@ -60,6 +79,10 @@ export const questions = pgTable("questions", {
   lat: doublePrecision("lat").notNull(),
   // Ime v world.geo.json, nastavljeno samo, ko je odgovor država
   country: text("country"),
+  // Sklop učnega načrta; prazen samo pri vprašanjih za igro Ugotovi državo
+  topicId: text("topic_id").references(() => topics.id, { onDelete: "set null" }),
+  // Snov, ki je obvezna samo za maturo (315 ur namesto 210)
+  maturaOnly: boolean("matura_only").notNull().default(false),
 });
 
 export const guessCountries = pgTable("guess_countries", {
@@ -106,3 +129,5 @@ export type NewUser = typeof users.$inferInsert;
 export type Question = typeof questions.$inferSelect;
 export type NewQuestion = typeof questions.$inferInsert;
 export type NewGuessCountry = typeof guessCountries.$inferInsert;
+export type NewTheme = typeof themes.$inferInsert;
+export type NewTopic = typeof topics.$inferInsert;

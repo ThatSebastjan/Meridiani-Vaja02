@@ -52,7 +52,9 @@ Obrisi držav v `src/data/world.geo.json` so iz [Natural Earth](https://www.natu
 | `POST /api/auth/register` | Ustvari račun in vrne žeton ter uporabnika |
 | `POST /api/auth/login` | Preveri e-pošto in geslo ter vrne žeton in uporabnika |
 | `GET /api/auth/me` | Vrne prijavljenega uporabnika, potreben je žeton |
-| `GET /api/questions?type=cities\|countries` | Vrne 10 naključnih vprašanj brez pravilnega odgovora |
+| `GET /api/topics` | Vrne teme in sklope učnega načrta, ki imajo vprašanja, s številom vprašanj po kategorijah |
+| `GET /api/questions?topic=evropa-okvir&category=rivers` | Vrne 10 naključnih vprašanj iz sklopa (kategorija ni obvezna) brez pravilnega odgovora |
+| `GET /api/questions?type=cities\|countries` | Stari način: 10 vprašanj glede na način igre |
 | `POST /api/questions/check` | Preveri odgovor ter vrne pravilni odgovor in točke |
 | `GET /api/geojson?continent=Europe` | Vrne obrise držav (GeoJSON), brez parametra za cel svet |
 | `POST /api/country-guess/games` | Ustvari igro Ugotovi državo z 10 naključnimi državami |
@@ -156,10 +158,18 @@ Za podpisovanje žetonov je potrebna nastavitev `JWT_SECRET` z vsaj 32 znaki, br
 | `answer` | text | Besedilni odgovor, samo pri `guess_country` |
 | `lng`, `lat` | double precision | Pravilni odgovor, API ga razkrije šele po oddaji |
 | `country` | text | Ime v `src/data/world.geo.json`, ko je odgovor država |
+| `topic_id` | text | Sklop učnega načrta (`topics.id`), prazen pri `guess_country` |
+| `matura_only` | boolean | Snov samo za maturitetni standard |
 
 Vprašanja so v `src/db/seedQuestions.ts`. Igra zaenkrat uporablja samo kategoriji `capitals` (način `cities`) in `countries`. Ostale kategorije so `cities`, `landforms`, `seas`, `islands`, `lakes`, `rivers`, `basins` in `guess_country`. Pri rekah, gorstvih, morjih in povodjih so koordinate le približna točka, zato bodo te kategorije za točkovanje potrebovale prave oblike.
 
 Pri mestih je odgovor pravilen do 30 km od mesta in delno pravilen do 150 km. Pri državah je pravilen klik znotraj meja ali do 30 km od točke, delno pravilen pa do 50 km od meje.
+
+## Teme in sklopi učnega načrta
+
+Vprašanja so razvrščena po [učnem načrtu za geografijo v gimnaziji (2026)](https://eportal.mss.edus.si/msswww/datoteke/ucni_nacrti/2026/un-geografija_gim-si-kl-ek-ek_si.pdf). Teme (`themes`, npr. *Geografija Evrope*) imajo sklope (`topics`, npr. *Južna Evropa*). Seznam je v `src/db/seedTopics.ts`. Vsak sklop ima `map_view`, pogled zemljevida, ki ga frontend nastavi ob izbiri (`World`, `Europe`, `Asia`, `Slovenia` …).
+
+`GET /api/topics` vrne samo sklope, ki že imajo vprašanja, zato lahko v seed dodaš nov sklop brez vsebine.
 
 ## Igra Ugotovi državo
 

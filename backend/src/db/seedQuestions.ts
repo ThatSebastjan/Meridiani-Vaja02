@@ -2,7 +2,7 @@ import type { NewQuestion } from "./schema.js";
 
 // Koordinate v dokumentu niso navedene. Pri mestih in točkastih objektih so njihova lokacija,
 // pri državah točka znotraj države, pri rekah, gorstvih, morjih in povodjih pa le približna točka.
-export const seedQuestions: NewQuestion[] = [
+const baseQuestions: Omit<NewQuestion, "topicId" | "maturaOnly">[] = [
   { id: 1001, category: "capitals", prompt: "Poišči Ljubljano", hint: "", fact: "Glavno mesto Slovenije; leta 2016 je bila Zelena prestolnica Evrope.", answer: null, lng: 14.5058, lat: 46.0569, country: null },
   { id: 1002, category: "capitals", prompt: "Poišči Pariz", hint: "", fact: "Glavno mesto Francije; skozi mesto teče Sena.", answer: null, lng: 2.3522, lat: 48.8566, country: null },
   { id: 1003, category: "capitals", prompt: "Poišči Madrid", hint: "", fact: "Glavno mesto Španije; je ena najvišje ležečih prestolnic v Evropi (okoli 650 m).", answer: null, lng: -3.7038, lat: 40.4168, country: null },
@@ -234,3 +234,28 @@ export const seedQuestions: NewQuestion[] = [
   { id: 10011, category: "guess_country", prompt: "Ugotovi državo: »Imenujejo me dežela tisočerih jezer.«", hint: "", fact: "", answer: "Finska", lng: 26.0, lat: 63.5, country: "Finland" },
   { id: 10012, category: "guess_country", prompt: "Ugotovi državo: »Sem najmanjša država na svetu in v celoti ležim znotraj mesta.«", hint: "", fact: "", answer: "Vatikan", lng: 12.453, lat: 41.903, country: "Vatican" },
 ];
+
+// Obstoječa vprašanja o Evropi spadajo v Geografski okvir Evrope (države, glavna mesta, relief, vodovje)
+const TOPIC_BY_CATEGORY: Partial<Record<NewQuestion["category"], string>> = {
+  capitals: "evropa-okvir",
+  countries: "evropa-okvir",
+  cities: "evropa-okvir",
+  landforms: "evropa-okvir",
+  seas: "evropa-okvir",
+  islands: "evropa-okvir",
+  lakes: "evropa-okvir",
+  rivers: "evropa-okvir",
+  basins: "evropa-okvir",
+};
+
+// Posamezna vprašanja, ki v učnem načrtu spadajo drugam
+const TOPIC_BY_QUESTION: Record<number, string> = {
+  7010: "slovenija-vodovje", // Blejsko jezero
+  8008: "slovenija-vodovje", // Mura
+};
+
+export const seedQuestions: NewQuestion[] = baseQuestions.map((question) => ({
+  ...question,
+  topicId: TOPIC_BY_QUESTION[question.id] ?? TOPIC_BY_CATEGORY[question.category] ?? null,
+  maturaOnly: false,
+}));
