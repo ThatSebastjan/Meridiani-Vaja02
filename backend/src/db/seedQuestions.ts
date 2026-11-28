@@ -1,8 +1,10 @@
+import { answerShape } from "../answerShapes.js";
+import { isAreaGeometry } from "../geometry.js";
 import type { NewQuestion } from "./schema.js";
 
 // Koordinate v dokumentu niso navedene. Pri mestih in točkastih objektih so njihova lokacija,
 // pri državah točka znotraj države, pri rekah, gorstvih, morjih in povodjih pa le približna točka.
-const baseQuestions: Omit<NewQuestion, "topicId" | "maturaOnly">[] = [
+const baseQuestions: Omit<NewQuestion, "topicId" | "maturaOnly" | "answerKind" | "answerGeometry">[] = [
   { id: 1001, category: "capitals", prompt: "Poišči Ljubljano", hint: "", fact: "Glavno mesto Slovenije; leta 2016 je bila Zelena prestolnica Evrope.", answer: null, lng: 14.5058, lat: 46.0569, country: null },
   { id: 1002, category: "capitals", prompt: "Poišči Pariz", hint: "", fact: "Glavno mesto Francije; skozi mesto teče Sena.", answer: null, lng: 2.3522, lat: 48.8566, country: null },
   { id: 1003, category: "capitals", prompt: "Poišči Madrid", hint: "", fact: "Glavno mesto Španije; je ena najvišje ležečih prestolnic v Evropi (okoli 650 m).", answer: null, lng: -3.7038, lat: 40.4168, country: null },
@@ -254,8 +256,68 @@ const TOPIC_BY_QUESTION: Record<number, string> = {
   8008: "slovenija-vodovje", // Mura
 };
 
+// Vprašanja, pri katerih je odgovor celo območje ali tok reke (oblike so v src/data/answerShapes.geo.json)
+const SHAPE_BY_QUESTION: Record<number, string> = {
+  4001: "alpe",
+  4003: "pireneji",
+  4004: "apenini",
+  4005: "karpati",
+  4007: "dinarsko-gorstvo",
+  4008: "skandinavsko-gorstvo",
+  4009: "ural",
+  4010: "kavkaz",
+  4011: "balkansko-gorstvo",
+  4012: "sierra-nevada",
+  4013: "kantabrijsko-gorovje",
+  4014: "skotsko-visavje",
+  4015: "francosko-sredogorje",
+  4018: "panonska-nizina",
+  4023: "skandinavski-polotok",
+  4024: "pirenejski-polotok",
+  4026: "balkanski-polotok",
+  4028: "jutlandija",
+  4029: "peloponez",
+  6001: "velika-britanija",
+  6002: "irska",
+  6003: "islandija",
+  6004: "sicilija",
+  6005: "sardinija",
+  6006: "korzika",
+  6007: "kreta",
+  6010: "malta",
+  6011: "mallorca",
+  6012: "rodos",
+  8001: "donava",
+  8002: "volga",
+  8003: "ren",
+  8004: "loara",
+  8005: "pad",
+  8007: "drava",
+  8011: "dnjeper",
+  8012: "don",
+  8013: "dnester",
+  8014: "odra",
+  8015: "visla",
+  8016: "laba",
+  8017: "rona",
+  8018: "sena",
+  8019: "ebro",
+  8020: "tajo",
+  8021: "temza",
+};
+
+const answerOf = (question: (typeof baseQuestions)[number]): Pick<NewQuestion, "answerKind" | "answerGeometry"> => {
+  const shapeId = SHAPE_BY_QUESTION[question.id];
+  if (shapeId) {
+    const geometry = answerShape(shapeId);
+    return { answerKind: isAreaGeometry(geometry) ? "area" : "line", answerGeometry: geometry };
+  }
+  return { answerKind: question.country ? "country" : "point", answerGeometry: null };
+};
+
 export const seedQuestions: NewQuestion[] = baseQuestions.map((question) => ({
   ...question,
+  ...answerOf(question),
   topicId: TOPIC_BY_QUESTION[question.id] ?? TOPIC_BY_CATEGORY[question.category] ?? null,
   maturaOnly: false,
 }));

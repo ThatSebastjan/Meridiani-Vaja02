@@ -15,4 +15,20 @@ describe("seed in obrisi držav", () => {
     const missing = seedGuessCountries.flatMap(({ mapCountries }) => mapCountries.filter((name) => !mapNames.has(name)));
     expect(missing).toEqual([]);
   });
+
+  it("vprašanja z obliko imajo pravo vrsto odgovora", () => {
+    for (const question of seedQuestions) {
+      if (question.answerKind === "area") {
+        expect(question.answerGeometry?.type).toMatch(/Polygon$/);
+      } else if (question.answerKind === "line") {
+        expect(question.answerGeometry?.type).toMatch(/LineString$/);
+      } else {
+        expect(question.answerGeometry).toBeNull();
+      }
+    }
+  });
+
+  it("odgovor country ima vedno državo", () => {
+    expect(seedQuestions.filter(({ answerKind, country }) => answerKind === "country" && !country)).toEqual([]);
+  });
 });

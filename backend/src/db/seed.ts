@@ -53,6 +53,8 @@ try {
           lat: sql`excluded.lat`,
           country: sql`excluded.country`,
           topicId: sql`excluded.topic_id`,
+          answerKind: sql`excluded.answer_kind`,
+          answerGeometry: sql`excluded.answer_geometry`,
           maturaOnly: sql`excluded.matura_only`,
         },
       });

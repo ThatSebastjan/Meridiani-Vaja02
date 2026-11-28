@@ -1,8 +1,10 @@
 import { sql } from "drizzle-orm";
+import type { AnswerGeometry } from "../geometry.js";
 import {
   boolean,
   doublePrecision,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -65,6 +67,9 @@ export const topics = pgTable("topics", {
   mapView: text("map_view").notNull(),
 });
 
+// Kako se odgovor točkuje: razdalja do točke, klik v državo, v območje (gorovje, otok) ali ob črto (reka)
+export const answerKind = pgEnum("answer_kind", ["point", "country", "area", "line"]);
+
 export const questions = pgTable("questions", {
   // Brez samodejnega štetja, ker seed določi stalne številke vprašanj
   id: integer("id").primaryKey(),
@@ -81,6 +86,9 @@ export const questions = pgTable("questions", {
   country: text("country"),
   // Sklop učnega načrta; prazen samo pri vprašanjih za igro Ugotovi državo
   topicId: text("topic_id").references(() => topics.id, { onDelete: "set null" }),
+  answerKind: answerKind("answer_kind").notNull().default("point"),
+  // GeoJSON oblika pri odgovorih area in line, API jo razkrije šele po oddaji
+  answerGeometry: jsonb("answer_geometry").$type<AnswerGeometry>(),
   // Snov, ki je obvezna samo za maturo (315 ur namesto 210)
   maturaOnly: boolean("matura_only").notNull().default(false),
 });

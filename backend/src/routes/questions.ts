@@ -3,7 +3,7 @@ import { Router } from "express";
 import { db } from "../db/index.js";
 import { questionCategory, questions } from "../db/schema.js";
 import { topicExists } from "./topics.js";
-import { scoreAnswer, scoreCountryAnswer, type LngLat } from "../scoring.js";
+import { scoreAnswer, scoreCountryAnswer, scoreGeometryAnswer, type LngLat } from "../scoring.js";
 
 const QUESTIONS_PER_GAME = 10;
 
@@ -93,7 +93,13 @@ questionsRouter.post("/check", async (req, res) => {
   }
 
   const [question] = await db
-    .select({ lng: questions.lng, lat: questions.lat, country: questions.country })
+    .select({
+      lng: questions.lng,
+      lat: questions.lat,
+      country: questions.country,
+      answerKind: questions.answerKind,
+      answerGeometry: questions.answerGeometry,
+    })
     .from(questions)
     .where(eq(questions.id, questionId as number));
 
@@ -102,10 +108,14 @@ questionsRouter.post("/check", async (req, res) => {
     return;
   }
 
-  const { country, ...correctAnswer } = question;
-  const score = country
-    ? scoreCountryAnswer(answer, correctAnswer, country)
-    : scoreAnswer(answer, correctAnswer);
+  const { country, answerKind, answerGeometry, ...correctAnswer } = question;
+  const score =
+    (answerKind === "area" || answerKind === "line") && answerGeometry
+      ? scoreGeometryAnswer(answer, answerGeometry)
+      : answerKind === "country" && country
+        ? scoreCountryAnswer(answer, correctAnswer, country)
+        : scoreAnswer(answer, correctAnswer);
 
-  res.json({ correctAnswer, ...score });
+  // correctAnswer ostane točka za oznako na zemljevidu, oblika pa omogoča prikaz celega območja ali reke
+  res.json({ correctAnswer, answerKind, answerGeometry: answerGeometry ?? null, ...score });
 });

@@ -1,4 +1,5 @@
 import { isInsideCountry, nearestCountryBoundaryDistance } from "./countryShapes.js";
+import { distanceToGeometryKm, type AnswerGeometry } from "./geometry.js";
 
 export interface LngLat {
   lng: number;
@@ -45,3 +46,7 @@ export const scoreCountryAnswer = (answer: LngLat, _correctAnswer: LngLat, count
 
   return resultForDistance(nearestCountryBoundaryDistance(answer, country));
 };
+
+// Klik znotraj območja je pravilen, sicer šteje razdalja do roba; pri reki razdalja do toka
+export const scoreGeometryAnswer = (answer: LngLat, geometry: AnswerGeometry) =>
+  resultForDistance(distanceToGeometryKm(answer, geometry));

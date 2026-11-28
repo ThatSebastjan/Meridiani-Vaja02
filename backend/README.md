@@ -55,7 +55,7 @@ Obrisi držav v `src/data/world.geo.json` so iz [Natural Earth](https://www.natu
 | `GET /api/topics` | Vrne teme in sklope učnega načrta, ki imajo vprašanja, s številom vprašanj po kategorijah |
 | `GET /api/questions?topic=evropa-okvir&category=rivers` | Vrne 10 naključnih vprašanj iz sklopa (kategorija ni obvezna) brez pravilnega odgovora |
 | `GET /api/questions?type=cities\|countries` | Stari način: 10 vprašanj glede na način igre |
-| `POST /api/questions/check` | Preveri odgovor ter vrne pravilni odgovor in točke |
+| `POST /api/questions/check` | Preveri odgovor ter vrne pravilni odgovor, točke, `answerKind` in pri območjih ter rekah še obliko `answerGeometry` |
 | `GET /api/geojson?continent=Europe` | Vrne obrise držav (GeoJSON), brez parametra za cel svet |
 | `POST /api/country-guess/games` | Ustvari igro Ugotovi državo z 10 naključnimi državami |
 | `POST /api/country-guess/games/:id/guess` | Preveri odgovor za trenutno državo, ime razkrije šele pri pravilnem odgovoru |
@@ -158,10 +158,14 @@ Za podpisovanje žetonov je potrebna nastavitev `JWT_SECRET` z vsaj 32 znaki, br
 | `answer` | text | Besedilni odgovor, samo pri `guess_country` |
 | `lng`, `lat` | double precision | Pravilni odgovor, API ga razkrije šele po oddaji |
 | `country` | text | Ime v `src/data/world.geo.json`, ko je odgovor država |
+| `answer_kind` | enum | `point` (razdalja do točke), `country` (klik v državo), `area` (klik v območje), `line` (razdalja do reke) |
+| `answer_geometry` | jsonb | GeoJSON oblika pri `area` in `line`, API jo razkrije šele po oddaji |
 | `topic_id` | text | Sklop učnega načrta (`topics.id`), prazen pri `guess_country` |
 | `matura_only` | boolean | Snov samo za maturitetni standard |
 
-Vprašanja so v `src/db/seedQuestions.ts`. Igra zaenkrat uporablja samo kategoriji `capitals` (način `cities`) in `countries`. Ostale kategorije so `cities`, `landforms`, `seas`, `islands`, `lakes`, `rivers`, `basins` in `guess_country`. Pri rekah, gorstvih, morjih in povodjih so koordinate le približna točka, zato bodo te kategorije za točkovanje potrebovale prave oblike.
+Vprašanja so v `src/db/seedQuestions.ts`. Kategorije so `capitals`, `countries`, `cities`, `landforms`, `seas`, `islands`, `lakes`, `rivers`, `basins` in `guess_country`. Vse razen `guess_country` se igrajo na zemljevidu prek sklopov učnega načrta. Gorovja, nižine, polotoki, otoki in reke imajo prave oblike iz [Natural Earth](https://www.naturalearthdata.com/) v `src/data/answerShapes.geo.json`; katero vprašanje uporablja katero obliko, določa `SHAPE_BY_QUESTION` v `seedQuestions.ts`. Datoteko ponovno zgradiš s `npx tsx scripts/buildAnswerShapes.ts <mapa-z-datotekami-natural-earth>`. Pri morjih, jezerih in povodjih so koordinate še vedno približna točka.
+
+Pri območjih je klik znotraj vreden vse točke, zunaj pa šteje razdalja do roba. Pri rekah šteje razdalja do toka, do 25 km dobiš vse točke.
 
 Pri mestih je odgovor pravilen do 30 km od mesta in delno pravilen do 150 km. Pri državah je pravilen klik znotraj meja ali do 30 km od točke, delno pravilen pa do 50 km od meje.
 
