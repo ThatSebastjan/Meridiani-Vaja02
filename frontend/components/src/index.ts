@@ -13,6 +13,7 @@ export type {
   WorldMapDisplay,
   WorldMapProps,
   WorldMapRefHandle,
+  WorldMapAnswerShape,
   WorldMapView,
 } from './components/WorldMap';
 export { default as FloatingPanel } from './components/FloatingPanel';

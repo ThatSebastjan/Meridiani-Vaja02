@@ -100,6 +100,8 @@ export const gameText = {
   },
   feedback: {
     correct: 'Pravilno!',
+    insideArea: 'V območju',
+    onRiver: 'Ob reki',
     partiallyCorrect: 'Skoraj — odgovor je delno pravilen.',
     correctLocation: (coordinates: string) => `Pravilna lokacija je ${coordinates}.`,
   },

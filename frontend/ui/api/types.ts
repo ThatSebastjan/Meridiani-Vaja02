@@ -47,11 +47,21 @@ export interface CheckQuestionAnswer {
   answer: LngLat;
 }
 
+export type AnswerKind = 'point' | 'country' | 'area' | 'line';
+
+// Oblika pravilnega odgovora, ki jo strežnik pošlje po oddaji (gorovje, otok ali reka)
+export type AnswerShape = Extract<
+  Geometry,
+  { type: 'Polygon' | 'MultiPolygon' | 'LineString' | 'MultiLineString' }
+>;
+
 export interface QuestionAnswerFeedback {
   correctAnswer: LngLat;
   correctness: 'yes' | 'no' | 'partially';
   points: number;
   distanceKm: number;
+  answerKind: AnswerKind;
+  answerGeometry: AnswerShape | null;
 }
 
 export interface CountryGuessQuestion extends Question {

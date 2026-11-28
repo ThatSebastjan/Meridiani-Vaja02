@@ -242,19 +242,27 @@ function Game() {
 
   const guessedLocation = selectedMarker.current?.getLngLat();
 
-  if (guessedLocation) {
-    mapRef.current?.addDottedLine(guessedLocation, correctLocation);
+  if (result.answerGeometry) {
+    // Pri gorovjih, nižinah, otokih in rekah pokaže celo območje ali tok, razdalja je merjena do njega
+    mapRef.current?.showAnswerShape(result.answerGeometry);
+  } else {
+    if (guessedLocation) {
+      mapRef.current?.addDottedLine(guessedLocation, correctLocation);
+    }
+    mapRef.current?.showAnswerLocation(correctLocation);
   }
-
-  mapRef.current?.showAnswerLocation(correctLocation);
   mapRef.current?.addAnswerMarker(correctLocation);
 
   const distance = result.distanceKm;
 
   const distanceLabel =
-    distance < 1
-      ? `${Math.round(distance * 1000)} m`
-      : `${Math.round(distance)} km`;
+    result.answerKind === 'area' && distance === 0
+      ? gameText.feedback.insideArea
+      : result.answerKind === 'line' && distance < 1
+        ? gameText.feedback.onRiver
+        : distance < 1
+          ? `${Math.round(distance * 1000)} m`
+          : `${Math.round(distance)} km`;
 
   const locationName =
     currentQuestion.locationName ??

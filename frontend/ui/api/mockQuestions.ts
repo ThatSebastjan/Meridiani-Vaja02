@@ -169,5 +169,7 @@ export const checkMockQuestionAnswer = async ({
     distanceKm,
     correctness: correctnessForDistance(distanceKm),
     points: pointsForDistance(distanceKm),
+    answerKind: "point",
+    answerGeometry: null,
   };
 };

@@ -5,6 +5,8 @@ import type {
   LngLat,
   Question,
   QuestionAnswerFeedback,
+  AnswerKind,
+  AnswerShape,
   CurriculumTheme,
   QuestionCategory,
   QuestionSelection,
@@ -41,6 +43,19 @@ const isTheme = (value: unknown): value is CurriculumTheme =>
       ),
   );
 
+const ANSWER_KINDS: readonly AnswerKind[] = ['point', 'country', 'area', 'line'];
+const SHAPE_TYPES: readonly AnswerShape['type'][] = ['Polygon', 'MultiPolygon', 'LineString', 'MultiLineString'];
+
+const isAnswerKind = (value: unknown): value is AnswerKind =>
+  typeof value === 'string' && (ANSWER_KINDS as readonly string[]).includes(value);
+
+// Natančno preverjanje koordinat ni potrebno, obliko riše samo zemljevid
+const isAnswerShape = (value: unknown): value is AnswerShape =>
+  isRecord(value) &&
+  typeof value.type === 'string' &&
+  (SHAPE_TYPES as readonly string[]).includes(value.type) &&
+  Array.isArray(value.coordinates);
+
 const isCorrectness = (value: unknown): value is QuestionAnswerFeedback['correctness'] =>
   value === 'yes' || value === 'no' || value === 'partially';
 
@@ -71,7 +86,9 @@ export const checkQuestionAnswer = async (
     typeof data.points !== 'number' ||
     !Number.isFinite(data.points) ||
     typeof data.distanceKm !== 'number' ||
-    !Number.isFinite(data.distanceKm)
+    !Number.isFinite(data.distanceKm) ||
+    !isAnswerKind(data.answerKind) ||
+    (data.answerGeometry !== null && !isAnswerShape(data.answerGeometry))
   ) {
     throw new TypeError('Invalid question answer feedback returned by the API');
   }
@@ -81,6 +98,8 @@ export const checkQuestionAnswer = async (
     correctness: data.correctness,
     points: data.points,
     distanceKm: data.distanceKm,
+    answerKind: data.answerKind,
+    answerGeometry: data.answerGeometry,
   };
 };
 

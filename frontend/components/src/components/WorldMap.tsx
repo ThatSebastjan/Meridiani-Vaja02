@@ -56,6 +56,37 @@ const MIN_ZOOM = 1.2;
 
 const ANSWER_LINE_SOURCE = 'answer-connector-source';
 const ANSWER_LINE_LAYER = 'answer-connector-layer';
+const ANSWER_SHAPE_SOURCE = 'answer-shape-source';
+const ANSWER_SHAPE_FILL_LAYER = 'answer-shape-fill';
+const ANSWER_SHAPE_LINE_LAYER = 'answer-shape-line';
+const ANSWER_SHAPE_COLOR = '#1f4fd1';
+
+// Oblika pravilnega odgovora: območje (gorovje, otok) ali tok reke
+export type WorldMapAnswerShape = Extract<
+  Geometry,
+  { type: 'Polygon' | 'MultiPolygon' | 'LineString' | 'MultiLineString' }
+>;
+
+const removeLayersAndSource = (map: MapGL, layerIds: string[], sourceId: string) => {
+  for (const layerId of layerIds) {
+    if (map.getLayer(layerId)) map.removeLayer(layerId);
+  }
+  if (map.getSource(sourceId)) map.removeSource(sourceId);
+};
+
+const shapeBounds = (shape: WorldMapAnswerShape) => {
+  const bounds = new LngLatBounds();
+  const positions: Position[] =
+    shape.type === 'LineString'
+      ? shape.coordinates
+      : shape.type === 'Polygon' || shape.type === 'MultiLineString'
+        ? shape.coordinates.flat()
+        : shape.coordinates.flat(2);
+  for (const [lng, lat] of positions) {
+    bounds.extend([lng, lat]);
+  }
+  return bounds;
+};
 
 export interface WorldMapRefHandle {
   flyToView: (view: WorldMapView) => void;
@@ -65,6 +96,7 @@ export interface WorldMapRefHandle {
   clear: () => void;
   highlightCountries: (countries: string[] | null) => void;
   showAnswerLocation: (lngLat: LngLat) => void;
+  showAnswerShape: (shape: WorldMapAnswerShape) => void;
   addDottedLine: (start: LngLat, end: LngLat) => void;
 
   addAnswerMarker: (lngLat: LngLat) => Marker | null;
@@ -385,11 +417,9 @@ const WorldMap = ({ ref, ...props }: WorldMapProps) => {
 
         const map = mapInstance.current;
 
-        if (map?.getLayer(ANSWER_LINE_LAYER)) {
-          map.removeLayer(ANSWER_LINE_LAYER);
-        }
-        if (map?.getSource(ANSWER_LINE_SOURCE)) {
-          map.removeSource(ANSWER_LINE_SOURCE);
+        if (map) {
+          removeLayersAndSource(map, [ANSWER_LINE_LAYER], ANSWER_LINE_SOURCE);
+          removeLayersAndSource(map, [ANSWER_SHAPE_FILL_LAYER, ANSWER_SHAPE_LINE_LAYER], ANSWER_SHAPE_SOURCE);
         }
 
         if (map?.getLayer('highlight-fill')) {
@@ -423,6 +453,41 @@ const WorldMap = ({ ref, ...props }: WorldMapProps) => {
           zoom: Math.min(map.getZoom() + 0.45, 6),
           duration: 650,
         });
+      },
+      showAnswerShape: (shape) => {
+        const map = mapInstance.current;
+        if (!map) return;
+
+        removeLayersAndSource(map, [ANSWER_SHAPE_FILL_LAYER, ANSWER_SHAPE_LINE_LAYER], ANSWER_SHAPE_SOURCE);
+        answerColorRef.current = ANSWER_SHAPE_COLOR;
+        map.addSource(ANSWER_SHAPE_SOURCE, {
+          type: 'geojson',
+          data: { type: 'Feature', properties: {}, geometry: shape },
+        });
+
+        const isArea = shape.type === 'Polygon' || shape.type === 'MultiPolygon';
+        if (isArea) {
+          map.addLayer({
+            id: ANSWER_SHAPE_FILL_LAYER,
+            type: 'fill',
+            source: ANSWER_SHAPE_SOURCE,
+            paint: { 'fill-color': ANSWER_SHAPE_COLOR, 'fill-opacity': 0.28 },
+          });
+        }
+        // Pri območju je to obroba, pri reki pa debela črta, da je tok viden tudi na manjši povečavi
+        map.addLayer({
+          id: ANSWER_SHAPE_LINE_LAYER,
+          type: 'line',
+          source: ANSWER_SHAPE_SOURCE,
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: {
+            'line-color': ANSWER_SHAPE_COLOR,
+            'line-width': isArea ? 2 : 4.5,
+            'line-opacity': 0.9,
+          },
+        });
+
+        map.fitBounds(shapeBounds(shape), { padding: 90, maxZoom: 7, duration: 700 });
       },
       addDottedLine: (start, end) => {
         const map = mapInstance.current;
