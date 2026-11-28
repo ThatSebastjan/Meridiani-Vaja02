@@ -9,6 +9,7 @@ import type {
 } from '@meridiani/components';
 import {
   CardsModal,
+  ChoicePanel,
   CountryGuessPanel,
   FloatingPanel,
   GameButton,
@@ -44,6 +45,7 @@ import {
   type QuestionResult,
   useGame,
 } from './useGame';
+import QuestionMedia from './QuestionMedia';
 import TopicPicker from './TopicPicker';
 import { useAuth } from './useAuth';
 import AccountControls from './AccountControls';
@@ -102,6 +104,9 @@ function Game() {
   const isModalOpen = game.phase === 'selecting' || isPaused;
   const isCountryGuess = game.activeMode?.kind === 'countryGuess';
   const isCountryGuessRunning = isCountryGuess && game.phase === 'started';
+  const choiceOptions = currentQuestion && 'options' in currentQuestion ? currentQuestion.options : null;
+  const isChoiceQuestion = Boolean(choiceOptions) && currentQuestion?.answerKind === 'choice';
+  const currentResult = game.questionResults[game.questionIndex];
   const highlightedCountries =
     (isCountryGuessRunning || (isCountryGuess && isPaused)) && currentQuestion && 'mapCountries' in currentQuestion
       ? currentQuestion.mapCountries
@@ -201,7 +206,13 @@ function Game() {
     void selectMode(topicGameMode(topic, category));
 
   const selectMapLocation = (data: WorldMapClickEvent) => {
-    if (game.phase !== 'started' || isCountryGuess || isAnswerSubmitted || checkingAnswer.current) {
+    if (
+      game.phase !== 'started' ||
+      isCountryGuess ||
+      isChoiceQuestion ||
+      isAnswerSubmitted ||
+      checkingAnswer.current
+    ) {
       return;
     }
     const coordinates = { lng: data.lngLat.lng, lat: data.lngLat.lat };
@@ -213,11 +224,12 @@ function Game() {
     dispatch({ type: 'selectAnswer', coordinates, answer });
   };
 
-  const submitAnswer = async (answer: string) => {
+  // Brez choice je odgovor klik na zemljevidu, s choice pa izbrana možnost
+  const submitAnswer = async (answer: string, choice?: string) => {
     if (
       game.phase !== 'started' ||
       !currentQuestion ||
-      !game.selectedCoordinates ||
+      (!choice && !game.selectedCoordinates) ||
       !answer ||
       isAnswerSubmitted ||
       checkingAnswer.current
@@ -229,10 +241,11 @@ function Game() {
     const requestId = ++answerRequestId.current;
     dispatch({ type: 'error', message: null });
     try {
-      const result = await checkQuestionAnswer({
-        questionId: currentQuestion.id,
-        answer: game.selectedCoordinates,
-      });
+      const result = await checkQuestionAnswer(
+        choice
+          ? { questionId: currentQuestion.id, choice }
+          : { questionId: currentQuestion.id, answer: game.selectedCoordinates! },
+      );
     if (requestId !== answerRequestId.current) return;
 
   const correctLocation = new MapLngLat(
@@ -242,7 +255,10 @@ function Game() {
 
   const guessedLocation = selectedMarker.current?.getLngLat();
 
-  if (result.answerGeometry) {
+  if (result.answerKind === 'choice') {
+    // Po izbiri pokaže kraj, na katerega se vprašanje nanaša (npr. kraj klimograma)
+    mapRef.current?.showAnswerLocation(correctLocation);
+  } else if (result.answerGeometry) {
     // Pri gorovjih, nižinah, otokih in rekah pokaže celo območje ali tok, razdalja je merjena do njega
     mapRef.current?.showAnswerShape(result.answerGeometry);
   } else {
@@ -256,7 +272,11 @@ function Game() {
   const distance = result.distanceKm;
 
   const distanceLabel =
-    result.answerKind === 'area' && distance === 0
+    distance === null
+      ? result.correctness === 'yes'
+        ? gameText.feedback.correctChoice
+        : gameText.feedback.incorrectChoice
+      : result.answerKind === 'area' && distance === 0
       ? gameText.feedback.insideArea
       : result.answerKind === 'line' && distance < 1
         ? gameText.feedback.onRiver
@@ -265,6 +285,8 @@ function Game() {
           : `${Math.round(distance)} km`;
 
   const locationName =
+    result.place ??
+    result.correctChoice ??
     currentQuestion.locationName ??
     currentQuestion.prompt.replace(/^Poišči\s+/i, '').trim();
 
@@ -292,7 +314,7 @@ function Game() {
       const questionResult: QuestionResult = {
         prompt: currentQuestion.prompt,
         submittedAnswer: answer,
-        correctAnswer: formatCoordinates(result.correctAnswer),
+        correctAnswer: result.correctChoice ?? formatCoordinates(result.correctAnswer),
         isCorrect: result.correctness === 'yes',
         pointsEarned: result.points,
         quality:
@@ -301,7 +323,8 @@ function Game() {
             : result.correctness === 'partially'
               ? 'medium'
               : 'bad',
-        distanceKm: result.distanceKm,
+        distanceKm: result.distanceKm ?? undefined,
+        place: result.place ?? undefined,
       };
       dispatch({
         type: 'submitAnswer',
@@ -602,7 +625,36 @@ function Game() {
               />
             </FloatingPanel>
           )}
-          {gameState === 'started' && !isCountryGuess && (
+          {gameState === 'started' && !isCountryGuess && isChoiceQuestion && currentQuestion && (
+            <FloatingPanel position="left-center" mobilePosition="bottom-center">
+              <ChoicePanel
+                key={currentQuestion.id}
+                questionLabel={gameText.question.label(game.questionIndex + 1, game.questions.length)}
+                prompt={currentQuestion.prompt}
+                hint={currentQuestion.hint || undefined}
+                media={
+                  currentQuestion.media && (
+                    <QuestionMedia
+                      media={currentQuestion.media}
+                      isAnswered={isAnswerSubmitted}
+                      revealedPlace={currentResult?.place}
+                    />
+                  )
+                }
+                options={choiceOptions ?? []}
+                selectedOption={game.selectedAnswer}
+                onSelect={(option) => dispatch({ type: 'selectChoice', answer: option })}
+                onSubmit={(option) => void submitAnswer(option, option)}
+                correctOption={currentResult?.correctAnswer}
+                feedback={feedback === 'close' ? 'incorrect' : feedback}
+                fact={currentQuestion.fact}
+                onNext={nextQuestion}
+                submitLabel={gameText.question.submitLabel}
+                nextLabel={gameText.question.nextLabel}
+              />
+            </FloatingPanel>
+          )}
+          {gameState === 'started' && !isCountryGuess && !isChoiceQuestion && (
             <FloatingPanel position="left-center" mobilePosition="bottom-center">
               <QuestionPanel
                 question={currentQuestion}

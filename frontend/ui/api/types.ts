@@ -32,6 +32,13 @@ export interface RegistrationData extends LoginData {
   username: string;
 }
 
+// Gradivo ob vprašanju z izbiro (ujema se z backend/src/questionMedia.ts)
+export type QuestionMedia =
+  | { type: 'climateChart'; place: string; temperature: number[]; precipitation: number[] }
+  | { type: 'populationPyramid'; groups: { age: string; male: number; female: number }[] }
+  | { type: 'soilProfile'; horizons: { code: string; depthCm: number; color: string }[]; highlighted?: string }
+  | { type: 'mapHighlight'; geometry: AnswerShape };
+
 export interface Question {
   id: number;
   prompt: string;
@@ -40,14 +47,17 @@ export interface Question {
   category?: QuestionCategory;
   maturaOnly?: boolean;
   locationName?: string;
+  answerKind?: AnswerKind;
+  // Samo pri vprašanjih z izbiro
+  options?: string[] | null;
+  media?: QuestionMedia | null;
 }
 
-export interface CheckQuestionAnswer {
-  questionId: number;
-  answer: LngLat;
-}
+export type CheckQuestionAnswer =
+  | { questionId: number; answer: LngLat }
+  | { questionId: number; choice: string };
 
-export type AnswerKind = 'point' | 'country' | 'area' | 'line';
+export type AnswerKind = 'point' | 'country' | 'area' | 'line' | 'choice';
 
 // Oblika pravilnega odgovora, ki jo strežnik pošlje po oddaji (gorovje, otok ali reka)
 export type AnswerShape = Extract<
@@ -59,9 +69,12 @@ export interface QuestionAnswerFeedback {
   correctAnswer: LngLat;
   correctness: 'yes' | 'no' | 'partially';
   points: number;
-  distanceKm: number;
+  // Pri vprašanjih z izbiro razdalje ni
+  distanceKm: number | null;
   answerKind: AnswerKind;
   answerGeometry: AnswerShape | null;
+  correctChoice?: string | null;
+  place?: string | null;
 }
 
 export interface CountryGuessQuestion extends Question {

@@ -1,5 +1,6 @@
 import { answerShape } from "../answerShapes.js";
 import { isAreaGeometry } from "../geometry.js";
+import { europeQuestions } from "./content/europe.js";
 import { obcaFizicnaQuestions } from "./content/obcaFizicna.js";
 import type { NewQuestion } from "./schema.js";
 
@@ -205,7 +206,7 @@ const baseQuestions: Omit<NewQuestion, "topicId" | "maturaOnly" | "answerKind" |
   { id: 8009, category: "rivers", prompt: "Poišči Sočo", hint: "", fact: "Izvira v Julijskih Alpah, znana je po smaragdni barvi; izliva se v Jadransko morje.", answer: null, lng: 13.65, lat: 46.0, country: null },
   { id: 8010, category: "rivers", prompt: "Poišči Ljubljanico", hint: "", fact: "Znana je kot reka sedmih imen; teče skozi Ljubljano.", answer: null, lng: 14.5, lat: 46.05, country: null },
   { id: 8011, category: "rivers", prompt: "Poišči Dnjeper", hint: "", fact: "Teče skozi Rusijo, Belorusijo in Ukrajino, mimo Kijeva, in se izliva v Črno morje.", answer: null, lng: 31.0, lat: 49.5, country: null },
-  { id: 8012, category: "rivers", prompt: "Poišči Don", hint: "", fact: "Izliva se v Azovsko morje.", answer: null, lng: 40.0, lat: 49.0, country: null },
+  { id: 8012, category: "rivers", prompt: "Poišči Don", hint: "", fact: "Izliva se v Azovsko morje.", answer: null, lng: 41.0, lat: 49.79, country: null },
   { id: 8013, category: "rivers", prompt: "Poišči Dnester", hint: "", fact: "Teče skozi Ukrajino in Moldavijo ter se izliva v Črno morje.", answer: null, lng: 27.5, lat: 48.4, country: null },
   { id: 8014, category: "rivers", prompt: "Poišči Odro", hint: "", fact: "Del njenega toka je meja med Nemčijo in Poljsko; izliva se v Baltsko morje.", answer: null, lng: 14.6, lat: 52.3, country: null },
   { id: 8015, category: "rivers", prompt: "Poišči Vislo", hint: "", fact: "Najdaljša reka Poljske; teče skozi Krakov in Varšavo ter se izliva v Baltsko morje.", answer: null, lng: 21.0, lat: 52.2, country: null },
@@ -326,4 +327,4 @@ const originalQuestions: NewQuestion[] = baseQuestions.map((question) => ({
 }));
 
 // Nove vsebine po sklopih učnega načrta so v mapi content, vsaka datoteka ima svoj razpon številk
-export const seedQuestions: NewQuestion[] = [...originalQuestions, ...obcaFizicnaQuestions];
+export const seedQuestions: NewQuestion[] = [...originalQuestions, ...obcaFizicnaQuestions, ...europeQuestions];

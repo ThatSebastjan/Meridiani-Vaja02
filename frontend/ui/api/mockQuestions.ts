@@ -148,11 +148,16 @@ const correctnessForDistance = (
       ? "partially"
       : "no";
 
-export const checkMockQuestionAnswer = async ({
-  questionId,
-  answer,
-}: CheckQuestionAnswer): Promise<QuestionAnswerFeedback> => {
+export const checkMockQuestionAnswer = async (
+  request: CheckQuestionAnswer,
+): Promise<QuestionAnswerFeedback> => {
+  const { questionId } = request;
   const question = MOCK_QUESTIONS.find(({ id }) => id === questionId);
+  // Testni podatki imajo samo vprašanja na zemljevidu
+  if (!("answer" in request)) {
+    throw new RangeError(`Testno vprašanje ${questionId} nima možnosti za izbiro.`);
+  }
+  const { answer } = request;
 
   if (!question) {
     throw new RangeError(`Testno vprašanje ${questionId} ne obstaja.`);

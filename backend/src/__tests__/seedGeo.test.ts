@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { countriesGeoJson } from "../countryShapes.js";
+import { countriesGeoJson, isInsideCountry, nearestCountryBoundaryDistance } from "../countryShapes.js";
+import { distanceToGeometryKm } from "../geometry.js";
 import { seedGuessCountries } from "../db/seedGuessCountries.js";
 import { seedQuestions } from "../db/seedQuestions.js";
 
@@ -30,5 +31,25 @@ describe("seed in obrisi držav", () => {
 
   it("odgovor country ima vedno državo", () => {
     expect(seedQuestions.filter(({ answerKind, country }) => answerKind === "country" && !country)).toEqual([]);
+  });
+
+  // Oznaka pravilnega odgovora mora biti na obliki, sicer je v vsebini verjetno napaka v koordinatah
+  it("oznaka vprašanja z obliko leži na obliki ali tik ob njej", () => {
+    const far = seedQuestions.filter(
+      ({ answerGeometry, lng, lat }) => answerGeometry && distanceToGeometryKm({ lng, lat }, answerGeometry) > 60,
+    );
+    expect(far.map(({ id }) => id)).toEqual([]);
+  });
+
+  // Mikrodržave (Monako, Vatikan) so v podatkih 1:50m le nekaj točk, zato je dovolj, da je oznaka tik ob meji
+  it("oznaka vprašanja z državo leži v tej državi", () => {
+    const outside = seedQuestions.filter(
+      ({ answerKind, country, lng, lat }) =>
+        answerKind === "country" &&
+        country &&
+        !isInsideCountry({ lng, lat }, country) &&
+        nearestCountryBoundaryDistance({ lng, lat }, country) > 2,
+    );
+    expect(outside.map(({ id }) => id)).toEqual([]);
   });
 });

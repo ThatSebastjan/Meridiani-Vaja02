@@ -7,6 +7,7 @@ import type {
   QuestionAnswerFeedback,
   AnswerKind,
   AnswerShape,
+  QuestionMedia,
   CurriculumTheme,
   QuestionCategory,
   QuestionSelection,
@@ -43,7 +44,12 @@ const isTheme = (value: unknown): value is CurriculumTheme =>
       ),
   );
 
-const ANSWER_KINDS: readonly AnswerKind[] = ['point', 'country', 'area', 'line'];
+const ANSWER_KINDS: readonly AnswerKind[] = ['point', 'country', 'area', 'line', 'choice'];
+const MEDIA_TYPES: readonly QuestionMedia['type'][] = ['climateChart', 'populationPyramid', 'soilProfile', 'mapHighlight'];
+
+// Podrobnosti gradiva preveri backend ob seedu, tu je dovolj tip
+const isMedia = (value: unknown): value is QuestionMedia =>
+  isRecord(value) && typeof value.type === 'string' && (MEDIA_TYPES as readonly string[]).includes(value.type);
 const SHAPE_TYPES: readonly AnswerShape['type'][] = ['Polygon', 'MultiPolygon', 'LineString', 'MultiLineString'];
 
 const isAnswerKind = (value: unknown): value is AnswerKind =>
@@ -68,7 +74,12 @@ const isQuestion = (value: unknown): value is Question =>
   typeof value.fact === 'string' &&
   (typeof value.locationName === 'undefined' || typeof value.locationName === 'string') &&
   (typeof value.category === 'undefined' || isQuestionCategory(value.category)) &&
-  (typeof value.maturaOnly === 'undefined' || typeof value.maturaOnly === 'boolean');
+  (typeof value.maturaOnly === 'undefined' || typeof value.maturaOnly === 'boolean') &&
+  (typeof value.answerKind === 'undefined' || isAnswerKind(value.answerKind)) &&
+  (value.options === undefined ||
+    value.options === null ||
+    (Array.isArray(value.options) && value.options.every((option) => typeof option === 'string'))) &&
+  (value.media === undefined || value.media === null || isMedia(value.media));
 
 export const checkQuestionAnswer = async (
   checkQuestionAnswer: CheckQuestionAnswer,
@@ -85,8 +96,7 @@ export const checkQuestionAnswer = async (
     !isCorrectness(data.correctness) ||
     typeof data.points !== 'number' ||
     !Number.isFinite(data.points) ||
-    typeof data.distanceKm !== 'number' ||
-    !Number.isFinite(data.distanceKm) ||
+    (data.distanceKm !== null && (typeof data.distanceKm !== 'number' || !Number.isFinite(data.distanceKm))) ||
     !isAnswerKind(data.answerKind) ||
     (data.answerGeometry !== null && !isAnswerShape(data.answerGeometry))
   ) {
@@ -100,6 +110,8 @@ export const checkQuestionAnswer = async (
     distanceKm: data.distanceKm,
     answerKind: data.answerKind,
     answerGeometry: data.answerGeometry,
+    correctChoice: typeof data.correctChoice === 'string' ? data.correctChoice : null,
+    place: typeof data.place === 'string' ? data.place : null,
   };
 };
 

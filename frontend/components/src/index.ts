@@ -4,6 +4,10 @@ export { default as Card } from './components/Card';
 export type { CardProps } from './components/Card';
 export { default as CardsModal } from './components/CardsModal';
 export type { CardsModalProps } from './components/CardsModal';
+export { default as ChoicePanel } from './components/ChoicePanel';
+export type { ChoicePanelProps } from './components/ChoicePanel';
+export { default as ClimateChart } from './components/ClimateChart';
+export type { ClimateChartProps } from './components/ClimateChart';
 export { default as CountryGuessPanel } from './components/CountryGuessPanel';
 export type { CountryGuessPanelProps } from './components/CountryGuessPanel';
 export { default as WorldMap } from './components/WorldMap';
@@ -39,5 +43,7 @@ export type {
   QuestionPanelProps,
   QuestionPanelQuestion,
 } from './components/QuestionPanel';
+export { default as SoilProfile } from './components/SoilProfile';
+export type { SoilHorizon, SoilProfileProps } from './components/SoilProfile';
 export { default as ResultSummary } from './components/ResultSummary';
 export type { ResultSummaryContent, ResultSummaryProps } from './components/ResultSummary';

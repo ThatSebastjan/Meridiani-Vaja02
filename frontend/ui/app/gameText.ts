@@ -26,6 +26,9 @@ export const gameText = {
     categoryTitle: (topic: string) => topic,
     categoryDescription: 'Izberi, kaj želiš vaditi, ali igraj vse kategorije skupaj.',
   },
+  media: {
+    months: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'],
+  },
   categories: {
     capitals: { name: 'Glavna mesta', icon: '🏛️' },
     countries: { name: 'Države', icon: '🗺️' },
@@ -105,6 +108,8 @@ export const gameText = {
   feedback: {
     correct: 'Pravilno!',
     insideArea: 'V območju',
+    correctChoice: 'Pravilno',
+    incorrectChoice: 'Napačno',
     onRiver: 'Ob reki',
     partiallyCorrect: 'Skoraj — odgovor je delno pravilen.',
     correctLocation: (coordinates: string) => `Pravilna lokacija je ${coordinates}.`,
