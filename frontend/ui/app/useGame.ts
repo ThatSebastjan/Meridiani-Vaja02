@@ -63,6 +63,8 @@ export type QuestionResult = {
   pointsEarned: number;
   quality: 'good' | 'medium' | 'bad';
   distanceKm?: number;
+  // Kraj klimograma ipd., ki se pokaže šele po odgovoru
+  place?: string;
 };
 
 export type GameData = {
@@ -94,6 +96,7 @@ export type GameAction =
       result: QuestionResult;
       feedback: QuestionFeedback;
     }
+  | { type: "selectChoice"; answer: string }
   | { type: "wrongGuess"; answer: string }
   | { type: "tick"; milliseconds: number }
   | {
@@ -154,6 +157,8 @@ export const gameReducer = (state: GameData, action: GameAction): GameData => {
         correctAnswers:
           state.correctAnswers + Number(action.result.isCorrect),
       };
+    case "selectChoice":
+      return { ...state, selectedAnswer: action.answer };
     case "wrongGuess":
       return { ...state, selectedAnswer: action.answer };
     case "tick":

@@ -1,0 +1,68 @@
+.figure {
+  width: 100%;
+  max-width: 22rem;
+  margin: 0;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: inherit;
+}
+
+.grid {
+  stroke: #dfe5f1;
+  stroke-width: 1;
+}
+
+.tick,
+.unit,
+.month {
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.tick,
+.unit {
+  text-anchor: end;
+}
+
+.precipitationTick {
+  fill: #2f78c4;
+  text-anchor: start;
+}
+
+.temperatureTick {
+  fill: #d0453b;
+  text-anchor: end;
+}
+
+.month {
+  fill: var(--color-muted);
+  text-anchor: middle;
+}
+
+.bar {
+  fill: #6aa8e8;
+  opacity: 0.85;
+}
+
+.line {
+  fill: none;
+  stroke: #d0453b;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.point {
+  fill: #d0453b;
+}
+
+.caption {
+  margin-top: 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
