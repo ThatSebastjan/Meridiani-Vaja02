@@ -55,6 +55,8 @@ try {
           topicId: sql`excluded.topic_id`,
           answerKind: sql`excluded.answer_kind`,
           answerGeometry: sql`excluded.answer_geometry`,
+          options: sql`excluded.options`,
+          media: sql`excluded.media`,
           maturaOnly: sql`excluded.matura_only`,
         },
       });

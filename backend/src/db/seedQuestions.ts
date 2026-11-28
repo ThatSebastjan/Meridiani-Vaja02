@@ -1,10 +1,11 @@
 import { answerShape } from "../answerShapes.js";
 import { isAreaGeometry } from "../geometry.js";
+import { obcaFizicnaQuestions } from "./content/obcaFizicna.js";
 import type { NewQuestion } from "./schema.js";
 
 // Koordinate v dokumentu niso navedene. Pri mestih in točkastih objektih so njihova lokacija,
 // pri državah točka znotraj države, pri rekah, gorstvih, morjih in povodjih pa le približna točka.
-const baseQuestions: Omit<NewQuestion, "topicId" | "maturaOnly" | "answerKind" | "answerGeometry">[] = [
+const baseQuestions: Omit<NewQuestion, "topicId" | "maturaOnly" | "answerKind" | "answerGeometry" | "options" | "media">[] = [
   { id: 1001, category: "capitals", prompt: "Poišči Ljubljano", hint: "", fact: "Glavno mesto Slovenije; leta 2016 je bila Zelena prestolnica Evrope.", answer: null, lng: 14.5058, lat: 46.0569, country: null },
   { id: 1002, category: "capitals", prompt: "Poišči Pariz", hint: "", fact: "Glavno mesto Francije; skozi mesto teče Sena.", answer: null, lng: 2.3522, lat: 48.8566, country: null },
   { id: 1003, category: "capitals", prompt: "Poišči Madrid", hint: "", fact: "Glavno mesto Španije; je ena najvišje ležečih prestolnic v Evropi (okoli 650 m).", answer: null, lng: -3.7038, lat: 40.4168, country: null },
@@ -315,9 +316,14 @@ const answerOf = (question: (typeof baseQuestions)[number]): Pick<NewQuestion, "
   return { answerKind: question.country ? "country" : "point", answerGeometry: null };
 };
 
-export const seedQuestions: NewQuestion[] = baseQuestions.map((question) => ({
+const originalQuestions: NewQuestion[] = baseQuestions.map((question) => ({
   ...question,
   ...answerOf(question),
   topicId: TOPIC_BY_QUESTION[question.id] ?? TOPIC_BY_CATEGORY[question.category] ?? null,
   maturaOnly: false,
+  options: null,
+  media: null,
 }));
+
+// Nove vsebine po sklopih učnega načrta so v mapi content, vsaka datoteka ima svoj razpon številk
+export const seedQuestions: NewQuestion[] = [...originalQuestions, ...obcaFizicnaQuestions];

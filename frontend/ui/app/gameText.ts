@@ -36,6 +36,10 @@ export const gameText = {
     lakes: { name: 'Jezera', icon: '💧' },
     rivers: { name: 'Reke', icon: '〰️' },
     basins: { name: 'Povodja', icon: '🧩' },
+    climate: { name: 'Podnebje', icon: '🌦️' },
+    soils: { name: 'Prsti', icon: '🪨' },
+    population: { name: 'Prebivalstvo', icon: '👥' },
+    concepts: { name: 'Pojmi', icon: '📘' },
   },
   map: {
     loadingState: 'Nalaganje zemljevida…',

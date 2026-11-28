@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { AnswerGeometry } from "../geometry.js";
+import type { QuestionMedia } from "../questionMedia.js";
 import {
   boolean,
   doublePrecision,
@@ -47,6 +48,11 @@ export const questionCategory = pgEnum("question_category", [
   "rivers",
   "basins",
   "guess_country",
+  // Vprašanja z izbiro odgovora
+  "climate",
+  "soils",
+  "population",
+  "concepts",
 ]);
 
 // Teme in sklopi po učnem načrtu za geografijo v gimnaziji (2026), npr. Geografija Evrope → Južna Evropa
@@ -68,7 +74,8 @@ export const topics = pgTable("topics", {
 });
 
 // Kako se odgovor točkuje: razdalja do točke, klik v državo, v območje (gorovje, otok) ali ob črto (reka)
-export const answerKind = pgEnum("answer_kind", ["point", "country", "area", "line"]);
+// choice: izbira med ponujenimi odgovori, pravilni je v stolpcu answer
+export const answerKind = pgEnum("answer_kind", ["point", "country", "area", "line", "choice"]);
 
 export const questions = pgTable("questions", {
   // Brez samodejnega štetja, ker seed določi stalne številke vprašanj
@@ -77,8 +84,12 @@ export const questions = pgTable("questions", {
   prompt: text("prompt").notNull(),
   hint: text("hint").notNull(),
   fact: text("fact").notNull(),
-  // Besedilni odgovor, samo pri vprašanjih iz kategorije guess_country
+  // Besedilni odgovor pri guess_country in pravilna možnost pri vprašanjih z izbiro
   answer: text("answer"),
+  // Ponujeni odgovori pri vprašanjih z izbiro (vključno s pravilnim)
+  options: text("options").array(),
+  // Klimogram, starostna piramida, profil prsti ali označeno območje
+  media: jsonb("media").$type<QuestionMedia>(),
   // Pravilni odgovor, ki ga API razkrije šele po oddanem odgovoru
   lng: doublePrecision("lng").notNull(),
   lat: doublePrecision("lat").notNull(),

@@ -2,8 +2,9 @@ import { and, eq, ne, sql } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db/index.js";
 import { questionCategory, questions } from "../db/schema.js";
+import type { QuestionMedia } from "../questionMedia.js";
 import { topicExists } from "./topics.js";
-import { scoreAnswer, scoreCountryAnswer, scoreGeometryAnswer, type LngLat } from "../scoring.js";
+import { MAX_POINTS, scoreAnswer, scoreCountryAnswer, scoreGeometryAnswer, type LngLat } from "../scoring.js";
 
 const QUESTIONS_PER_GAME = 10;
 
@@ -25,6 +26,21 @@ const isLngLat = (value: unknown): value is LngLat => {
     Math.abs(lat) <= 90
   );
 };
+
+const shuffle = <T>(items: T[]) => {
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+};
+
+const MAX_CHOICE_LENGTH = 200;
+
+// Ime kraja pri klimogramu bi izdalo odgovor, zato ga API pošlje šele po oddaji
+const hideAnswerInMedia = (media: QuestionMedia): QuestionMedia =>
+  media.type === "climateChart" ? { ...media, place: "" } : media;
 
 export const questionsRouter = Router();
 
@@ -76,19 +92,30 @@ questionsRouter.get("/", async (req, res) => {
       fact: questions.fact,
       category: questions.category,
       maturaOnly: questions.maturaOnly,
+      answerKind: questions.answerKind,
+      options: questions.options,
+      media: questions.media,
     })
     .from(questions)
     .where(filter.where)
     .orderBy(sql`random()`)
     .limit(QUESTIONS_PER_GAME);
 
-  res.json(rows);
+  // Možnosti premeša, da pravilni odgovor ni vedno prvi (v seedu je prvi)
+  res.json(
+    rows.map(({ options, media, ...row }) => ({
+      ...row,
+      options: options ? shuffle(options) : null,
+      media: media && hideAnswerInMedia(media),
+    })),
+  );
 });
 
 questionsRouter.post("/check", async (req, res) => {
-  const { questionId, answer } = (req.body ?? {}) as Record<string, unknown>;
-  if (!Number.isInteger(questionId) || !isLngLat(answer)) {
-    res.status(400).json({ error: "Telo zahteve mora vsebovati questionId in answer z lng in lat" });
+  const { questionId, answer, choice } = (req.body ?? {}) as Record<string, unknown>;
+  const hasChoice = typeof choice === "string" && choice.length > 0 && choice.length <= MAX_CHOICE_LENGTH;
+  if (!Number.isInteger(questionId) || (!isLngLat(answer) && !hasChoice)) {
+    res.status(400).json({ error: "Telo zahteve mora vsebovati questionId in answer z lng in lat ali choice" });
     return;
   }
 
@@ -99,6 +126,8 @@ questionsRouter.post("/check", async (req, res) => {
       country: questions.country,
       answerKind: questions.answerKind,
       answerGeometry: questions.answerGeometry,
+      correctChoice: questions.answer,
+      media: questions.media,
     })
     .from(questions)
     .where(eq(questions.id, questionId as number));
@@ -108,7 +137,34 @@ questionsRouter.post("/check", async (req, res) => {
     return;
   }
 
-  const { country, answerKind, answerGeometry, ...correctAnswer } = question;
+  const { country, answerKind, answerGeometry, correctChoice, media, ...correctAnswer } = question;
+
+  // Pri izbiri šteje samo, ali je izbrana prava možnost; kraj se po odgovoru pokaže na zemljevidu
+  if (answerKind === "choice") {
+    if (!hasChoice) {
+      res.status(400).json({ error: "Pri tem vprašanju mora telo zahteve vsebovati choice" });
+      return;
+    }
+    const isCorrect = choice === correctChoice;
+    res.json({
+      correctAnswer,
+      answerKind,
+      answerGeometry: null,
+      correctChoice,
+      // Kraj klimograma in podobno se pokaže po odgovoru
+      place: media?.type === "climateChart" ? media.place : null,
+      distanceKm: null,
+      correctness: isCorrect ? "yes" : "no",
+      points: isCorrect ? MAX_POINTS : 0,
+    });
+    return;
+  }
+
+  if (!isLngLat(answer)) {
+    res.status(400).json({ error: "Pri tem vprašanju mora telo zahteve vsebovati answer z lng in lat" });
+    return;
+  }
+
   const score =
     (answerKind === "area" || answerKind === "line") && answerGeometry
       ? scoreGeometryAnswer(answer, answerGeometry)

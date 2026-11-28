@@ -112,6 +112,10 @@ export const QUESTION_CATEGORIES = [
   'lakes',
   'rivers',
   'basins',
+  'climate',
+  'soils',
+  'population',
+  'concepts',
 ] as const;
 
 export type QuestionCategory = (typeof QUESTION_CATEGORIES)[number];

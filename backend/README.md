@@ -55,7 +55,7 @@ Obrisi držav v `src/data/world.geo.json` so iz [Natural Earth](https://www.natu
 | `GET /api/topics` | Vrne teme in sklope učnega načrta, ki imajo vprašanja, s številom vprašanj po kategorijah |
 | `GET /api/questions?topic=evropa-okvir&category=rivers` | Vrne 10 naključnih vprašanj iz sklopa (kategorija ni obvezna) brez pravilnega odgovora |
 | `GET /api/questions?type=cities\|countries` | Stari način: 10 vprašanj glede na način igre |
-| `POST /api/questions/check` | Preveri odgovor ter vrne pravilni odgovor, točke, `answerKind` in pri območjih ter rekah še obliko `answerGeometry` |
+| `POST /api/questions/check` | Preveri odgovor ter vrne pravilni odgovor, točke, `answerKind` in pri območjih ter rekah še obliko `answerGeometry`. Pri vprašanjih z izbiro pošlji `choice` namesto `answer`, odgovor vrne `correctChoice` |
 | `GET /api/geojson?continent=Europe` | Vrne obrise držav (GeoJSON), brez parametra za cel svet |
 | `POST /api/country-guess/games` | Ustvari igro Ugotovi državo z 10 naključnimi državami |
 | `POST /api/country-guess/games/:id/guess` | Preveri odgovor za trenutno državo, ime razkrije šele pri pravilnem odgovoru |
@@ -158,12 +158,16 @@ Za podpisovanje žetonov je potrebna nastavitev `JWT_SECRET` z vsaj 32 znaki, br
 | `answer` | text | Besedilni odgovor, samo pri `guess_country` |
 | `lng`, `lat` | double precision | Pravilni odgovor, API ga razkrije šele po oddaji |
 | `country` | text | Ime v `src/data/world.geo.json`, ko je odgovor država |
-| `answer_kind` | enum | `point` (razdalja do točke), `country` (klik v državo), `area` (klik v območje), `line` (razdalja do reke) |
+| `answer_kind` | enum | `point` (razdalja do točke), `country` (klik v državo), `area` (klik v območje), `line` (razdalja do reke), `choice` (izbira med možnostmi) |
 | `answer_geometry` | jsonb | GeoJSON oblika pri `area` in `line`, API jo razkrije šele po oddaji |
+| `options` | text[] | Ponujeni odgovori pri `choice`, pravilni je v `answer` |
+| `media` | jsonb | Gradivo pri `choice`: klimogram, starostna piramida, profil prsti ali označeno območje (`src/questionMedia.ts`) |
 | `topic_id` | text | Sklop učnega načrta (`topics.id`), prazen pri `guess_country` |
 | `matura_only` | boolean | Snov samo za maturitetni standard |
 
-Vprašanja so v `src/db/seedQuestions.ts`. Kategorije so `capitals`, `countries`, `cities`, `landforms`, `seas`, `islands`, `lakes`, `rivers`, `basins` in `guess_country`. Vse razen `guess_country` se igrajo na zemljevidu prek sklopov učnega načrta. Gorovja, nižine, polotoki, otoki in reke imajo prave oblike iz [Natural Earth](https://www.naturalearthdata.com/) v `src/data/answerShapes.geo.json`; katero vprašanje uporablja katero obliko, določa `SHAPE_BY_QUESTION` v `seedQuestions.ts`. Datoteko ponovno zgradiš s `npx tsx scripts/buildAnswerShapes.ts <mapa-z-datotekami-natural-earth>`. Pri morjih, jezerih in povodjih so koordinate še vedno približna točka.
+Vprašanja so v `src/db/seedQuestions.ts`. Kategorije so `capitals`, `countries`, `cities`, `landforms`, `seas`, `islands`, `lakes`, `rivers`, `basins`, `guess_country` ter `climate`, `soils`, `population` in `concepts` za vprašanja z izbiro.
+
+Nove vsebine so v mapi `src/db/content`, po ena datoteka za skupino sklopov. Pomočniki v `content/helpers.ts` (`pointQuestion`, `countryQuestion`, `shapeQuestion`, `choiceQuestion`) poskrbijo, da ima vsako vprašanje vsa polja. Pri `choiceQuestion` je pravilni odgovor `answer`, napačni pa `wrongOptions`; API možnosti premeša. Vse razen `guess_country` se igrajo na zemljevidu prek sklopov učnega načrta. Gorovja, nižine, polotoki, otoki in reke imajo prave oblike iz [Natural Earth](https://www.naturalearthdata.com/) v `src/data/answerShapes.geo.json`; katero vprašanje uporablja katero obliko, določa `SHAPE_BY_QUESTION` v `seedQuestions.ts`. Datoteko ponovno zgradiš s `npx tsx scripts/buildAnswerShapes.ts <mapa-z-datotekami-natural-earth>`. Pri morjih, jezerih in povodjih so koordinate še vedno približna točka.
 
 Pri območjih je klik znotraj vreden vse točke, zunaj pa šteje razdalja do roba. Pri rekah šteje razdalja do toka, do 25 km dobiš vse točke.
 
