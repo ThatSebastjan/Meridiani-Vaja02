@@ -3,6 +3,7 @@ import { isAreaGeometry } from "../geometry.js";
 import { europeQuestions } from "./content/europe.js";
 import { obcaDruzbenaQuestions } from "./content/obcaDruzbena.js";
 import { obcaFizicnaQuestions } from "./content/obcaFizicna.js";
+import { sloveniaQuestions } from "./content/slovenia.js";
 import type { NewQuestion } from "./schema.js";
 
 // Koordinate v dokumentu niso navedene. Pri mestih in točkastih objektih so njihova lokacija,
@@ -295,7 +296,10 @@ const SHAPE_BY_QUESTION: Record<number, string> = {
   8003: "ren",
   8004: "loara",
   8005: "pad",
+  8006: "sava",
   8007: "drava",
+  8008: "mura",
+  8010: "ljubljanica",
   8011: "dnjeper",
   8012: "don",
   8013: "dnester",
@@ -328,4 +332,4 @@ const originalQuestions: NewQuestion[] = baseQuestions.map((question) => ({
 }));
 
 // Nove vsebine po sklopih učnega načrta so v mapi content, vsaka datoteka ima svoj razpon številk
-export const seedQuestions: NewQuestion[] = [...originalQuestions, ...obcaFizicnaQuestions, ...obcaDruzbenaQuestions, ...europeQuestions];
+export const seedQuestions: NewQuestion[] = [...originalQuestions, ...obcaFizicnaQuestions, ...obcaDruzbenaQuestions, ...europeQuestions, ...sloveniaQuestions];

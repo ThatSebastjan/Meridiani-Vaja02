@@ -2,7 +2,7 @@
 // ki jih uporabljajo vprašanja, in jih zapiše v src/data/answerShapes.geo.json.
 // Prenos (mapa geojson v https://github.com/nvkelso/natural-earth-vector):
 //   ne_50m_geography_regions_polys.geojson, ne_10m_geography_regions_polys.geojson,
-//   ne_50m_rivers_lake_centerlines.geojson
+//   ne_50m_rivers_lake_centerlines.geojson, ne_10m_rivers_lake_centerlines.geojson, ne_10m_rivers_europe.geojson
 // Zagon: npx tsx scripts/buildAnswerShapes.ts <mapa-s-prenesenimi-datotekami>
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -19,10 +19,14 @@ interface SourceFeature {
   geometry: Geometry | null;
 }
 
-type Source = "regions" | "rivers";
+// riversDetailed so podrobnejši podatki 1:10m, v katerih so tudi manjše reke (npr. Kolpa, Ljubljanica)
+type Source = "regions" | "rivers" | "riversDetailed";
 
 // Oznaka oblike → imena v Natural Earth. Reke so v podatkih razdeljene na več delov z različnimi imeni.
-const SHAPES: Record<string, { source: Source; names: string[] }> = {
+type Bounds = { minLng: number; maxLng: number; minLat: number; maxLat: number };
+
+// bounds obreže reko na del znotraj pravokotnika, ker so nekateri deli v Natural Earth napačno poimenovani
+const SHAPES: Record<string, { source: Source; names: string[]; bounds?: Bounds }> = {
   alpe: { source: "regions", names: ["ALPS"] },
   pireneji: { source: "regions", names: ["PYRENEES"] },
   apenini: { source: "regions", names: ["APPENNINI"] },
@@ -75,6 +79,15 @@ const SHAPES: Record<string, { source: Source; names: string[] }> = {
   ebro: { source: "rivers", names: ["Ebro"] },
   tajo: { source: "rivers", names: ["Tajo", "Tejo"] },
   temza: { source: "rivers", names: ["Thames"] },
+  sava: { source: "riversDetailed", names: ["Sava"] },
+  // Črta »Mur« se v podatkih nadaljuje po Dravi do Donave, zato je obrezana pri sotočju z Dravo
+  mura: { source: "riversDetailed", names: ["Mur", "Mura"], bounds: { minLng: 13, maxLng: 16.9, minLat: 46.29, maxLat: 48 } },
+  // Eden od delov z imenom Ljubljanica je na Hrvaškem, pravi tok je samo v Sloveniji
+  ljubljanica: {
+    source: "riversDetailed",
+    names: ["Ljubljanica"],
+    bounds: { minLng: 14.1, maxLng: 14.7, minLat: 45.5, maxLat: 46.1 },
+  },
 };
 
 // Samo Evropa in bližnja okolica, ker imajo nekatera imena (npr. Don) dvojnike drugod po svetu
@@ -94,6 +107,22 @@ const allPositions = (geometry: Geometry): Position[] => {
     case "MultiPolygon":
       return geometry.coordinates.flat(2);
   }
+};
+
+const isInside = ([lng, lat]: Position, bounds: Bounds) =>
+  lng >= bounds.minLng && lng <= bounds.maxLng && lat >= bounds.minLat && lat <= bounds.maxLat;
+
+// Razdeli črto na zaporedne dele znotraj pravokotnika
+const clipLine = (line: Position[], bounds: Bounds) => {
+  const parts: Position[][] = [[]];
+  for (const position of line) {
+    if (isInside(position, bounds)) {
+      parts[parts.length - 1].push(position);
+    } else if (parts[parts.length - 1].length > 0) {
+      parts.push([]);
+    }
+  }
+  return parts.filter((part) => part.length > 1);
 };
 
 const isInEurope = (geometry: Geometry) =>
@@ -120,6 +149,10 @@ const sources: Record<Source, SourceFeature[]> = {
     ...readFeatures(join(sourceDir, "ne_50m_geography_regions_polys.geojson")),
   ],
   rivers: readFeatures(join(sourceDir, "ne_50m_rivers_lake_centerlines.geojson")),
+  riversDetailed: [
+    ...readFeatures(join(sourceDir, "ne_10m_rivers_lake_centerlines.geojson")),
+    ...readFeatures(join(sourceDir, "ne_10m_rivers_europe.geojson")),
+  ],
 };
 
 const toPolygons = (geometry: Geometry) =>
@@ -127,7 +160,7 @@ const toPolygons = (geometry: Geometry) =>
 const toLines = (geometry: Geometry) =>
   geometry.type === "LineString" ? [geometry.coordinates] : geometry.type === "MultiLineString" ? geometry.coordinates : [];
 
-const features = Object.entries(SHAPES).map(([id, { source, names }]) => {
+const features = Object.entries(SHAPES).map(([id, { source, names, bounds }]) => {
   const matches = sources[source].filter(
     (feature) => feature.geometry && names.includes(featureName(feature)) && isInEurope(feature.geometry),
   );
@@ -135,8 +168,12 @@ const features = Object.entries(SHAPES).map(([id, { source, names }]) => {
     throw new Error(`Za obliko ${id} v Natural Earth ni zadetka (${names.join(", ")})`);
   }
 
-  if (source === "rivers") {
-    const lines = matches.flatMap((feature) => toLines(feature.geometry!)).map(roundPositions);
+  if (source !== "regions") {
+    const allLines = matches.flatMap((feature) => toLines(feature.geometry!));
+    const lines = (bounds ? allLines.flatMap((line) => clipLine(line, bounds)) : allLines).map(roundPositions);
+    if (lines.length === 0) {
+      throw new Error(`Oblika ${id} je po obrezovanju prazna`);
+    }
     return { type: "Feature" as const, properties: { id }, geometry: { type: "MultiLineString" as const, coordinates: lines } };
   }
 
