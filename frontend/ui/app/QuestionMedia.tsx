@@ -1,6 +1,7 @@
 'use client';
 
-import { ClimateChart, SoilProfile } from '@meridiani/components';
+import { ClimateChart, PopulationPyramid, SoilProfile } from '@meridiani/components';
+import styles from './QuestionMedia.module.css';
 import type { QuestionMedia as QuestionMediaData } from '@/api/types';
 import { gameText } from './gameText';
 
@@ -25,8 +26,17 @@ const QuestionMedia = ({ media, isAnswered, revealedPlace }: QuestionMediaProps)
       );
     case 'soilProfile':
       return <SoilProfile horizons={media.horizons} highlighted={media.highlighted} hideHighlightedCode={!isAnswered} />;
-    default:
-      return null;
+    case 'populationPyramid':
+      return (
+        <PopulationPyramid
+          groups={media.groups}
+          maleLabel={gameText.media.maleLabel}
+          femaleLabel={gameText.media.femaleLabel}
+        />
+      );
+    case 'mapHighlight':
+      // Območje je označeno na samem zemljevidu, tu je samo opomba
+      return <p className={styles.note}>{gameText.media.mapHighlightNote}</p>;
   }
 };
 

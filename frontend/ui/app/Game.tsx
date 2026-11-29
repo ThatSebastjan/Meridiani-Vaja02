@@ -107,6 +107,10 @@ function Game() {
   const choiceOptions = currentQuestion && 'options' in currentQuestion ? currentQuestion.options : null;
   const isChoiceQuestion = Boolean(choiceOptions) && currentQuestion?.answerKind === 'choice';
   const currentResult = game.questionResults[game.questionIndex];
+  const questionShape =
+    gameState === 'started' && currentQuestion && 'media' in currentQuestion && currentQuestion.media?.type === 'mapHighlight'
+      ? currentQuestion.media.geometry
+      : null;
   const highlightedCountries =
     (isCountryGuessRunning || (isCountryGuess && isPaused)) && currentQuestion && 'mapCountries' in currentQuestion
       ? currentQuestion.mapCountries
@@ -462,6 +466,10 @@ function Game() {
   useEffect(() => {
     mapRef.current?.highlightCountries(highlightedCountries);
   }, [highlightedCountries]);
+
+  useEffect(() => {
+    mapRef.current?.highlightQuestionShape(questionShape);
+  }, [questionShape]);
 
   useEffect(() => {
     let isCurrent = true;

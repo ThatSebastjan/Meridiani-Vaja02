@@ -37,6 +37,8 @@ export { default as Overlay } from './components/Overlay';
 export type { OverlayProps } from './components/Overlay';
 export { default as PlayerScore } from './components/PlayerScore';
 export type { PlayerScoreProps } from './components/PlayerScore';
+export { default as PopulationPyramid } from './components/PopulationPyramid';
+export type { PopulationGroup, PopulationPyramidProps } from './components/PopulationPyramid';
 export { default as QuestionPanel } from './components/QuestionPanel';
 export type {
   QuestionFeedback,

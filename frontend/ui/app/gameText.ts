@@ -28,6 +28,9 @@ export const gameText = {
   },
   media: {
     months: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'],
+    maleLabel: 'Moški',
+    femaleLabel: 'Ženske',
+    mapHighlightNote: 'Območje, o katerem sprašujemo, je na zemljevidu označeno z oranžno.',
   },
   categories: {
     capitals: { name: 'Glavna mesta', icon: '🏛️' },

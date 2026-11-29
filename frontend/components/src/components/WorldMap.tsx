@@ -60,6 +60,10 @@ const ANSWER_SHAPE_SOURCE = 'answer-shape-source';
 const ANSWER_SHAPE_FILL_LAYER = 'answer-shape-fill';
 const ANSWER_SHAPE_LINE_LAYER = 'answer-shape-line';
 const ANSWER_SHAPE_COLOR = '#1f4fd1';
+const QUESTION_SHAPE_SOURCE = 'question-shape-source';
+const QUESTION_SHAPE_FILL_LAYER = 'question-shape-fill';
+const QUESTION_SHAPE_LINE_LAYER = 'question-shape-line';
+const QUESTION_SHAPE_COLOR = '#f08c1a';
 
 // Oblika pravilnega odgovora: območje (gorovje, otok) ali tok reke
 export type WorldMapAnswerShape = Extract<
@@ -72,6 +76,12 @@ const removeLayersAndSource = (map: MapGL, layerIds: string[], sourceId: string)
     if (map.getLayer(layerId)) map.removeLayer(layerId);
   }
   if (map.getSource(sourceId)) map.removeSource(sourceId);
+};
+
+// Na širokem zaslonu je na levi plošča z vprašanjem, zato pustimo tam več prostora
+const fitPadding = (map: MapGL, base: number) => {
+  const isWide = map.getContainer().clientWidth > 900;
+  return { top: base, bottom: base, right: base, left: isWide ? base + 340 : base };
 };
 
 const shapeBounds = (shape: WorldMapAnswerShape) => {
@@ -97,6 +107,8 @@ export interface WorldMapRefHandle {
   highlightCountries: (countries: string[] | null) => void;
   showAnswerLocation: (lngLat: LngLat) => void;
   showAnswerShape: (shape: WorldMapAnswerShape) => void;
+  // Območje, o katerem sprašuje vprašanje (npr. »Kateri podnebni tip prevladuje v označenem območju?«)
+  highlightQuestionShape: (shape: WorldMapAnswerShape | null) => void;
   addDottedLine: (start: LngLat, end: LngLat) => void;
 
   addAnswerMarker: (lngLat: LngLat) => Marker | null;
@@ -420,6 +432,7 @@ const WorldMap = ({ ref, ...props }: WorldMapProps) => {
         if (map) {
           removeLayersAndSource(map, [ANSWER_LINE_LAYER], ANSWER_LINE_SOURCE);
           removeLayersAndSource(map, [ANSWER_SHAPE_FILL_LAYER, ANSWER_SHAPE_LINE_LAYER], ANSWER_SHAPE_SOURCE);
+          removeLayersAndSource(map, [QUESTION_SHAPE_FILL_LAYER, QUESTION_SHAPE_LINE_LAYER], QUESTION_SHAPE_SOURCE);
         }
 
         if (map?.getLayer('highlight-fill')) {
@@ -487,7 +500,32 @@ const WorldMap = ({ ref, ...props }: WorldMapProps) => {
           },
         });
 
-        map.fitBounds(shapeBounds(shape), { padding: 90, maxZoom: 7, duration: 700 });
+        map.fitBounds(shapeBounds(shape), { padding: fitPadding(map, 90), maxZoom: 7, duration: 700 });
+      },
+      highlightQuestionShape: (shape) => {
+        const map = mapInstance.current;
+        if (!map) return;
+
+        removeLayersAndSource(map, [QUESTION_SHAPE_FILL_LAYER, QUESTION_SHAPE_LINE_LAYER], QUESTION_SHAPE_SOURCE);
+        if (!shape) return;
+
+        map.addSource(QUESTION_SHAPE_SOURCE, {
+          type: 'geojson',
+          data: { type: 'Feature', properties: {}, geometry: shape },
+        });
+        map.addLayer({
+          id: QUESTION_SHAPE_FILL_LAYER,
+          type: 'fill',
+          source: QUESTION_SHAPE_SOURCE,
+          paint: { 'fill-color': QUESTION_SHAPE_COLOR, 'fill-opacity': 0.4 },
+        });
+        map.addLayer({
+          id: QUESTION_SHAPE_LINE_LAYER,
+          type: 'line',
+          source: QUESTION_SHAPE_SOURCE,
+          paint: { 'line-color': QUESTION_SHAPE_COLOR, 'line-width': 2.5, 'line-dasharray': [2, 1] },
+        });
+        map.fitBounds(shapeBounds(shape), { padding: fitPadding(map, 80), maxZoom: 6, duration: 700 });
       },
       addDottedLine: (start, end) => {
         const map = mapInstance.current;

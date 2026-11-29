@@ -1,4 +1,5 @@
 import type { NewQuestion } from "../schema.js";
+import { answerShape } from "../../answerShapes.js";
 import { choiceQuestion } from "./helpers.js";
 
 // Obča fizična geografija: primeri vprašanj z gradivom (klimogram, profil prsti)
@@ -42,5 +43,18 @@ export const obcaFizicnaQuestions: NewQuestion[] = [
     },
     lng: 14.51,
     lat: 46.06,
+  }),
+  choiceQuestion({
+    id: 20003,
+    topicId: "fizicna-podnebje",
+    category: "climate",
+    prompt: "Kateri podnebni tip prevladuje v označenem območju?",
+    hint: "Z višino temperatura pada, padavin pa je več.",
+    fact: "V Alpah je gorsko podnebje: z nadmorsko višino se temperatura zniža za približno 0,6 °C na 100 m.",
+    answer: "Gorsko podnebje",
+    wrongOptions: ["Sredozemsko podnebje", "Oceansko podnebje", "Stepsko podnebje"],
+    media: { type: "mapHighlight", geometry: answerShape("alpe") },
+    lng: 10.5,
+    lat: 46.5,
   }),
 ];

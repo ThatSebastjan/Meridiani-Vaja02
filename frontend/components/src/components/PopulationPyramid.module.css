@@ -1,0 +1,47 @@
+.pyramid {
+  display: block;
+  width: 100%;
+  max-width: 21rem;
+  height: auto;
+  font-family: inherit;
+}
+
+.male {
+  fill: #5b8def;
+}
+
+.female {
+  fill: #e8798f;
+}
+
+.age {
+  fill: var(--color-text);
+  font-size: 9px;
+  font-weight: 750;
+  text-anchor: middle;
+}
+
+.legend {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.maleText {
+  fill: #3b6fd6;
+  text-anchor: end;
+}
+
+.femaleText {
+  fill: #c9506a;
+  text-anchor: start;
+}
+
+.axis {
+  fill: var(--color-muted);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.axisRight {
+  text-anchor: end;
+}
