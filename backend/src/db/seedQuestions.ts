@@ -1,5 +1,6 @@
 import { answerShape } from "../answerShapes.js";
 import { isAreaGeometry } from "../geometry.js";
+import { asiaAfricaQuestions } from "./content/asiaAfrica.js";
 import { europeQuestions } from "./content/europe.js";
 import { obcaDruzbenaQuestions } from "./content/obcaDruzbena.js";
 import { obcaFizicnaQuestions } from "./content/obcaFizicna.js";
@@ -332,4 +333,4 @@ const originalQuestions: NewQuestion[] = baseQuestions.map((question) => ({
 }));
 
 // Nove vsebine po sklopih učnega načrta so v mapi content, vsaka datoteka ima svoj razpon številk
-export const seedQuestions: NewQuestion[] = [...originalQuestions, ...obcaFizicnaQuestions, ...obcaDruzbenaQuestions, ...europeQuestions, ...sloveniaQuestions];
+export const seedQuestions: NewQuestion[] = [...originalQuestions, ...obcaFizicnaQuestions, ...obcaDruzbenaQuestions, ...europeQuestions, ...sloveniaQuestions, ...asiaAfricaQuestions];

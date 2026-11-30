@@ -26,7 +26,17 @@ type Source = "regions" | "rivers" | "riversDetailed";
 type Bounds = { minLng: number; maxLng: number; minLat: number; maxLat: number };
 
 // bounds obreže reko na del znotraj pravokotnika, ker so nekateri deli v Natural Earth napačno poimenovani
-const SHAPES: Record<string, { source: Source; names: string[]; bounds?: Bounds }> = {
+// Iskalno območje za ime: privzeto Evropa, ker imajo nekatera imena (npr. Don) dvojnike drugod po svetu
+const EUROPE: Bounds = { minLng: -25, maxLng: 70, minLat: 33, maxLat: 72 };
+const ASIA: Bounds = { minLng: 25, maxLng: 180, minLat: -12, maxLat: 82 };
+const AFRICA: Bounds = { minLng: -26, maxLng: 60, minLat: -36, maxLat: 38 };
+
+type ShapeSource = { source: Source; names: string[]; bounds?: Bounds; searchIn?: Bounds };
+
+const asia = (source: Source, names: string[]): ShapeSource => ({ source, names, searchIn: ASIA });
+const africa = (source: Source, names: string[]): ShapeSource => ({ source, names, searchIn: AFRICA });
+
+const SHAPES: Record<string, ShapeSource> = {
   alpe: { source: "regions", names: ["ALPS"] },
   pireneji: { source: "regions", names: ["PYRENEES"] },
   apenini: { source: "regions", names: ["APPENNINI"] },
@@ -83,6 +93,23 @@ const SHAPES: Record<string, { source: Source; names: string[]; bounds?: Bounds 
   // Črta »Mur« se v podatkih nadaljuje po Dravi do Donave, zato je obrezana pri sotočju z Dravo
   mura: { source: "riversDetailed", names: ["Mur", "Mura"], bounds: { minLng: 13, maxLng: 16.9, minLat: 46.29, maxLat: 48 } },
   // Eden od delov z imenom Ljubljanica je na Hrvaškem, pravi tok je samo v Sloveniji
+  himalaja: asia("regions", ["HIMALAYAS"]),
+  tibet: asia("regions", ["PLATEAU OF TIBET"]),
+  gobi: asia("regions", ["GOBI DESERT"]),
+  "arabski-polotok": asia("regions", ["ARABIAN PENINSULA"]),
+  ganges: asia("rivers", ["Ganges"]),
+  // Zgornji tokovi rek imajo v Natural Earth svoja imena (Jinsha, Beli in Modri Nil, Lualaba)
+  jangce: asia("rivers", ["Chang Jiang", "Yangtze", "Jinsha"]),
+  "rumena-reka": asia("rivers", ["Huang"]),
+  sahara: africa("regions", ["SAHARA"]),
+  atlas: africa("regions", ["ATLAS MOUNTAINS"]),
+  "etiopsko-visavje": africa("regions", ["ETHIOPIAN HIGHLANDS"]),
+  kalahari: africa("regions", ["KALAHARI DESERT"]),
+  sahel: africa("regions", ["SAHEL"]),
+  "kongovska-kotlina": africa("regions", ["CONGO BASIN"]),
+  nil: africa("rivers", ["Nile", "El Bahr el Abyad", "Bahr el Jebel", "Albert Nile", "Victoria Nile", "El Bahr el Azraq", "Abay"]),
+  kongo: africa("rivers", ["Congo", "Lualaba"]),
+  niger: africa("rivers", ["Niger"]),
   ljubljanica: {
     source: "riversDetailed",
     names: ["Ljubljanica"],
@@ -90,8 +117,6 @@ const SHAPES: Record<string, { source: Source; names: string[]; bounds?: Bounds 
   },
 };
 
-// Samo Evropa in bližnja okolica, ker imajo nekatera imena (npr. Don) dvojnike drugod po svetu
-const EUROPE_BOUNDS = { minLng: -25, maxLng: 70, minLat: 33, maxLat: 72 };
 const PRECISION = 3;
 
 const round = (value: number) => Number(value.toFixed(PRECISION));
@@ -125,11 +150,7 @@ const clipLine = (line: Position[], bounds: Bounds) => {
   return parts.filter((part) => part.length > 1);
 };
 
-const isInEurope = (geometry: Geometry) =>
-  allPositions(geometry).some(
-    ([lng, lat]) =>
-      lng >= EUROPE_BOUNDS.minLng && lng <= EUROPE_BOUNDS.maxLng && lat >= EUROPE_BOUNDS.minLat && lat <= EUROPE_BOUNDS.maxLat,
-  );
+const touches = (geometry: Geometry, bounds: Bounds) => allPositions(geometry).some((position) => isInside(position, bounds));
 
 const featureName = ({ properties }: SourceFeature) => String(properties.NAME ?? properties.name ?? "");
 
@@ -160,9 +181,9 @@ const toPolygons = (geometry: Geometry) =>
 const toLines = (geometry: Geometry) =>
   geometry.type === "LineString" ? [geometry.coordinates] : geometry.type === "MultiLineString" ? geometry.coordinates : [];
 
-const features = Object.entries(SHAPES).map(([id, { source, names, bounds }]) => {
+const features = Object.entries(SHAPES).map(([id, { source, names, bounds, searchIn = EUROPE }]) => {
   const matches = sources[source].filter(
-    (feature) => feature.geometry && names.includes(featureName(feature)) && isInEurope(feature.geometry),
+    (feature) => feature.geometry && names.includes(featureName(feature)) && touches(feature.geometry, searchIn),
   );
   if (matches.length === 0) {
     throw new Error(`Za obliko ${id} v Natural Earth ni zadetka (${names.join(", ")})`);
