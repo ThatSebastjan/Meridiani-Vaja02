@@ -25,6 +25,7 @@ import type {
   ResultSummaryContent,
 } from '@meridiani/components';
 import { EMPTY_MAP_GEO_DATA } from '@/api/apiGeoService';
+import { createGameSession, finishGameSession } from '@/api/apiSessionService';
 import {
   checkCountryGuess,
   createCountryGuessGame,
@@ -81,6 +82,8 @@ function Game() {
   const selectedMarker = useRef<Marker | null>(null);
   const checkingAnswer = useRef(false);
   const modeRequestId = useRef(0);
+  // Igra prijavljenega uporabnika na strežniku; brez prijave ostane null in igra deluje kot prej
+  const sessionIdRef = useRef<string | null>(null);
   const answerRequestId = useRef(0);
   const [geojson, setGeojson] = useState(EMPTY_MAP_GEO_DATA);
   const [mapDataVersion, setMapDataVersion] = useState(0);
@@ -131,7 +134,17 @@ function Game() {
     mapRef.current?.clear();
   };
 
+  // Napaka pri shranjevanju ne sme ustaviti igre, zato jo samo zabeležimo
+  const finishSession = () => {
+    const sessionId = sessionIdRef.current;
+    sessionIdRef.current = null;
+    if (sessionId) {
+      void finishGameSession(sessionId).catch((error: unknown) => console.warn(error));
+    }
+  };
+
   const resetGame = (phase: GamePhase) => {
+    finishSession();
     modeRequestId.current += 1;
     answerRequestId.current += 1;
     checkingAnswer.current = false;
@@ -191,6 +204,12 @@ function Game() {
         dispatch({ type: 'error', message: gameText.errors.noQuestions });
         return;
       }
+      if (mode.kind === 'map' && auth.user) {
+        sessionIdRef.current = await createGameSession(mode.selection)
+          .then(({ id }) => id)
+          .catch(() => null);
+        if (requestId !== modeRequestId.current) return;
+      }
       dispatch({ type: 'modeLoaded', mode, questions, countryGuessGameId: countryGuessGame?.id });
     } catch (error) {
       if (requestId === modeRequestId.current) {
@@ -247,8 +266,12 @@ function Game() {
     try {
       const result = await checkQuestionAnswer(
         choice
-          ? { questionId: currentQuestion.id, choice }
-          : { questionId: currentQuestion.id, answer: game.selectedCoordinates! },
+          ? { questionId: currentQuestion.id, choice, sessionId: sessionIdRef.current ?? undefined }
+          : {
+              questionId: currentQuestion.id,
+              answer: game.selectedCoordinates!,
+              sessionId: sessionIdRef.current ?? undefined,
+            },
       );
     if (requestId !== answerRequestId.current) return;
 
@@ -352,6 +375,7 @@ function Game() {
   const nextQuestion = () => {
     if (!isAnswerSubmitted || checkingAnswer.current) return;
     if (game.questionIndex === game.questions.length - 1) {
+      finishSession();
       dispatch({ type: 'phase', phase: 'completed' });
       return;
     }

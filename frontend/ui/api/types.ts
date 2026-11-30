@@ -53,9 +53,11 @@ export interface Question {
   media?: QuestionMedia | null;
 }
 
-export type CheckQuestionAnswer =
+// sessionId poveže odgovor z igro prijavljenega uporabnika, da se shrani v zgodovino
+export type CheckQuestionAnswer = { sessionId?: string } & (
   | { questionId: number; answer: LngLat }
-  | { questionId: number; choice: string };
+  | { questionId: number; choice: string }
+);
 
 export type AnswerKind = 'point' | 'country' | 'area' | 'line' | 'choice';
 

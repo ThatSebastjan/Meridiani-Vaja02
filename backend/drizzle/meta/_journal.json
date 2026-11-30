@@ -43,6 +43,13 @@
       "when": 1795977976826,
       "tag": "0005_choice_questions",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795978966641,
+      "tag": "0006_game_history",
+      "breakpoints": true
     }
   ]
 }

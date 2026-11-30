@@ -3,6 +3,8 @@ import { Router } from "express";
 import { db } from "../db/index.js";
 import { questionCategory, questions } from "../db/schema.js";
 import type { QuestionMedia } from "../questionMedia.js";
+import { optionalAuth } from "../auth.js";
+import { isSessionId, recordAnswer } from "../gameHistory.js";
 import { topicExists } from "./topics.js";
 import { MAX_POINTS, scoreAnswer, scoreCountryAnswer, scoreGeometryAnswer, type LngLat } from "../scoring.js";
 
@@ -41,6 +43,18 @@ const MAX_CHOICE_LENGTH = 200;
 // Ime kraja pri klimogramu bi izdalo odgovor, zato ga API pošlje šele po oddaji
 const hideAnswerInMedia = (media: QuestionMedia): QuestionMedia =>
   media.type === "climateChart" ? { ...media, place: "" } : media;
+
+// Odgovor se shrani samo, če je uporabnik prijavljen in pošlje id svoje igre; sicer igra deluje kot prej
+const saveAnswer = async (
+  userId: string | null,
+  sessionId: unknown,
+  questionId: number,
+  score: Parameters<typeof recordAnswer>[3],
+) => {
+  if (userId && isSessionId(sessionId)) {
+    await recordAnswer(userId, sessionId, questionId, score);
+  }
+};
 
 export const questionsRouter = Router();
 
@@ -111,8 +125,8 @@ questionsRouter.get("/", async (req, res) => {
   );
 });
 
-questionsRouter.post("/check", async (req, res) => {
-  const { questionId, answer, choice } = (req.body ?? {}) as Record<string, unknown>;
+questionsRouter.post("/check", optionalAuth, async (req, res) => {
+  const { questionId, answer, choice, sessionId } = (req.body ?? {}) as Record<string, unknown>;
   const hasChoice = typeof choice === "string" && choice.length > 0 && choice.length <= MAX_CHOICE_LENGTH;
   if (!Number.isInteger(questionId) || (!isLngLat(answer) && !hasChoice)) {
     res.status(400).json({ error: "Telo zahteve mora vsebovati questionId in answer z lng in lat ali choice" });
@@ -146,6 +160,12 @@ questionsRouter.post("/check", async (req, res) => {
       return;
     }
     const isCorrect = choice === correctChoice;
+    const points = isCorrect ? MAX_POINTS : 0;
+    await saveAnswer(res.locals.userId, sessionId, questionId as number, {
+      correctness: isCorrect ? "yes" : "no",
+      points,
+      distanceKm: null,
+    });
     res.json({
       correctAnswer,
       answerKind,
@@ -155,7 +175,7 @@ questionsRouter.post("/check", async (req, res) => {
       place: media?.type === "climateChart" ? media.place : null,
       distanceKm: null,
       correctness: isCorrect ? "yes" : "no",
-      points: isCorrect ? MAX_POINTS : 0,
+      points,
     });
     return;
   }
@@ -171,6 +191,8 @@ questionsRouter.post("/check", async (req, res) => {
       : answerKind === "country" && country
         ? scoreCountryAnswer(answer, correctAnswer, country)
         : scoreAnswer(answer, correctAnswer);
+
+  await saveAnswer(res.locals.userId, sessionId, questionId as number, score);
 
   // correctAnswer ostane točka za oznako na zemljevidu, oblika pa omogoča prikaz celega območja ali reke
   res.json({ correctAnswer, answerKind, answerGeometry: answerGeometry ?? null, ...score });

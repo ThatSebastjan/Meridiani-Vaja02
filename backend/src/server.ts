@@ -5,6 +5,7 @@ import { authRouter } from "./routes/auth.js";
 import { countryGuessRouter } from "./routes/countryGuess.js";
 import { geoRouter } from "./routes/geo.js";
 import { questionsRouter } from "./routes/questions.js";
+import { meRouter, sessionsRouter } from "./routes/sessions.js";
 import { topicsRouter } from "./routes/topics.js";
 
 const port = Number(process.env.PORT ?? 8080);
@@ -17,6 +18,8 @@ app.use(express.json());
 app.use("/api/auth", authRouter);
 app.use("/api/questions", questionsRouter);
 app.use("/api/topics", topicsRouter);
+app.use("/api/sessions", sessionsRouter);
+app.use("/api/me", meRouter);
 app.use("/api/country-guess", countryGuessRouter);
 app.use("/api/geojson", geoRouter);
 

@@ -143,6 +143,47 @@ export const countryGuessRounds = pgTable(
   (t) => [primaryKey({ columns: [t.gameId, t.position] })],
 );
 
+// Ena odigrana igra prijavljenega uporabnika (sklop in po želji kategorija)
+export const gameSessions = pgTable("game_sessions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  topicId: text("topic_id").references(() => topics.id, { onDelete: "set null" }),
+  category: questionCategory("category"),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+  // Seštevki se posodobijo ob vsakem odgovoru, da zgodovina ne potrebuje dodatnega računanja
+  points: integer("points").notNull().default(0),
+  correctCount: integer("correct_count").notNull().default(0),
+  answerCount: integer("answer_count").notNull().default(0),
+});
+
+export const answerCorrectness = pgEnum("answer_correctness", ["yes", "partially", "no"]);
+
+// Vsak odgovor posebej, kar potrebujeta ponavljanje napak in napredek po sklopih
+export const answers = pgTable(
+  "answers",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    sessionId: uuid("session_id")
+      .notNull()
+      .references(() => gameSessions.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    questionId: integer("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    correctness: answerCorrectness("correctness").notNull(),
+    points: integer("points").notNull(),
+    distanceKm: doublePrecision("distance_km"),
+    answeredAt: timestamp("answered_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  // Na isto vprašanje se v eni igri šteje samo prvi odgovor
+  (t) => [uniqueIndex("answers_session_question_idx").on(t.sessionId, t.questionId)],
+);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Question = typeof questions.$inferSelect;

@@ -36,6 +36,12 @@ const readUserId = (header = "") => {
   }
 };
 
+// Prijava ni obvezna: prijavljenemu uporabniku se rezultati shranijo, neprijavljen pa lahko igra naprej
+export const optionalAuth: RequestHandler = (req, res, next) => {
+  res.locals.userId = readUserId(req.headers.authorization);
+  next();
+};
+
 // Poti za tem middlewarom dobijo prijavljenega uporabnika v res.locals.userId
 export const requireAuth: RequestHandler = (req, res, next) => {
   const userId = readUserId(req.headers.authorization);

@@ -56,6 +56,9 @@ Obrisi držav v `src/data/world.geo.json` so iz [Natural Earth](https://www.natu
 | `GET /api/questions?topic=evropa-okvir&category=rivers` | Vrne 10 naključnih vprašanj iz sklopa (kategorija ni obvezna) brez pravilnega odgovora |
 | `GET /api/questions?type=cities\|countries` | Stari način: 10 vprašanj glede na način igre |
 | `POST /api/questions/check` | Preveri odgovor ter vrne pravilni odgovor, točke, `answerKind` in pri območjih ter rekah še obliko `answerGeometry`. Pri vprašanjih z izbiro pošlji `choice` namesto `answer`, odgovor vrne `correctChoice` |
+| `POST /api/sessions` | Začne igro prijavljenega uporabnika (`topicId`, `category`); potreben je žeton |
+| `POST /api/sessions/:id/finish` | Konča igro in vrne točke ter število pravilnih odgovorov |
+| `GET /api/me/history` | Zadnjih 20 iger prijavljenega uporabnika z imenom sklopa |
 | `GET /api/geojson?continent=Europe` | Vrne obrise držav (GeoJSON), brez parametra za cel svet |
 | `POST /api/country-guess/games` | Ustvari igro Ugotovi državo z 10 naključnimi državami |
 | `POST /api/country-guess/games/:id/guess` | Preveri odgovor za trenutno državo, ime razkrije šele pri pravilnem odgovoru |
@@ -178,6 +181,15 @@ Pri mestih je odgovor pravilen do 30 km od mesta in delno pravilen do 150 km. Pr
 Vprašanja so razvrščena po [učnem načrtu za geografijo v gimnaziji (2026)](https://eportal.mss.edus.si/msswww/datoteke/ucni_nacrti/2026/un-geografija_gim-si-kl-ek-ek_si.pdf). Teme (`themes`, npr. *Geografija Evrope*) imajo sklope (`topics`, npr. *Južna Evropa*). Seznam je v `src/db/seedTopics.ts`. Vsak sklop ima `map_view`, pogled zemljevida, ki ga frontend nastavi ob izbiri (`World`, `Europe`, `Asia`, `Slovenia` …).
 
 `GET /api/topics` vrne samo sklope, ki že imajo vprašanja, zato lahko v seed dodaš nov sklop brez vsebine.
+
+## Zgodovina iger
+
+Prijavljen uporabnik ob začetku igre dobi `sessionId` (`POST /api/sessions`) in ga pošilja ob vsakem `POST /api/questions/check`. Strežnik odgovor shrani v tabelo `answers`, v `game_sessions` pa sproti posodablja točke ter število pravilnih in vseh odgovorov. Na isto vprašanje se v eni igri šteje samo prvi odgovor. Brez prijave ali brez `sessionId` igra deluje enako, le da se nič ne shrani.
+
+| Tabela | Kaj hrani |
+| --- | --- |
+| `game_sessions` | Ena igra uporabnika: sklop, kategorija, začetek, konec in seštevki |
+| `answers` | Posamezen odgovor: vprašanje, pravilnost (`yes`, `partially`, `no`), točke in razdalja |
 
 ## Igra Ugotovi državo
 

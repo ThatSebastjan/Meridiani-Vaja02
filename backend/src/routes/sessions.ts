@@ -1,0 +1,83 @@
+import { and, desc, eq, isNull } from "drizzle-orm";
+import { Router } from "express";
+import { requireAuth } from "../auth.js";
+import { db } from "../db/index.js";
+import { gameSessions, questionCategory, topics } from "../db/schema.js";
+import { isSessionId } from "../gameHistory.js";
+import { topicExists } from "./topics.js";
+
+const HISTORY_LIMIT = 20;
+
+type Category = (typeof questionCategory.enumValues)[number];
+const isCategory = (value: unknown): value is Category =>
+  typeof value === "string" && (questionCategory.enumValues as readonly string[]).includes(value);
+
+const publicSession = (session: typeof gameSessions.$inferSelect) => ({
+  id: session.id,
+  topicId: session.topicId,
+  category: session.category,
+  startedAt: session.startedAt,
+  finishedAt: session.finishedAt,
+  points: session.points,
+  correctCount: session.correctCount,
+  answerCount: session.answerCount,
+});
+
+export const sessionsRouter = Router();
+sessionsRouter.use(requireAuth);
+
+// Začne igro za prijavljenega uporabnika; odgovori z njenim id se shranijo v zgodovino
+sessionsRouter.post("/", async (req, res) => {
+  const { topicId, category } = (req.body ?? {}) as Record<string, unknown>;
+  if (typeof topicId !== "string" || !(await topicExists(topicId))) {
+    res.status(400).json({ error: "Telo zahteve mora vsebovati obstoječ topicId" });
+    return;
+  }
+  if (category !== undefined && category !== null && !isCategory(category)) {
+    res.status(400).json({ error: "Neveljavna kategorija" });
+    return;
+  }
+
+  const [session] = await db
+    .insert(gameSessions)
+    .values({ userId: res.locals.userId, topicId, category: category ?? null })
+    .returning();
+  res.status(201).json(publicSession(session));
+});
+
+// Konča igro; ponovni klic vrne isti rezultat
+sessionsRouter.post("/:sessionId/finish", async (req, res) => {
+  const { sessionId } = req.params;
+  if (!isSessionId(sessionId)) {
+    res.status(404).json({ error: "Igra ne obstaja" });
+    return;
+  }
+
+  const owned = and(eq(gameSessions.id, sessionId), eq(gameSessions.userId, res.locals.userId));
+  await db
+    .update(gameSessions)
+    .set({ finishedAt: new Date() })
+    .where(and(owned, isNull(gameSessions.finishedAt)));
+  const [session] = await db.select().from(gameSessions).where(owned);
+  if (!session) {
+    res.status(404).json({ error: "Igra ne obstaja" });
+    return;
+  }
+  res.json(publicSession(session));
+});
+
+export const meRouter = Router();
+meRouter.use(requireAuth);
+
+// Zadnje igre prijavljenega uporabnika z imenom sklopa
+meRouter.get("/history", async (_req, res) => {
+  const rows = await db
+    .select({ session: gameSessions, topicName: topics.name })
+    .from(gameSessions)
+    .leftJoin(topics, eq(gameSessions.topicId, topics.id))
+    .where(eq(gameSessions.userId, res.locals.userId))
+    .orderBy(desc(gameSessions.startedAt))
+    .limit(HISTORY_LIMIT);
+
+  res.json(rows.map(({ session, topicName }) => ({ ...publicSession(session), topicName })));
+});
