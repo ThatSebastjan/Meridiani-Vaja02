@@ -30,11 +30,15 @@ type Bounds = { minLng: number; maxLng: number; minLat: number; maxLat: number }
 const EUROPE: Bounds = { minLng: -25, maxLng: 70, minLat: 33, maxLat: 72 };
 const ASIA: Bounds = { minLng: 25, maxLng: 180, minLat: -12, maxLat: 82 };
 const AFRICA: Bounds = { minLng: -26, maxLng: 60, minLat: -36, maxLat: 38 };
+const AMERICAS: Bounds = { minLng: -170, maxLng: -30, minLat: -56, maxLat: 75 };
+const OCEANIA: Bounds = { minLng: 110, maxLng: 180, minLat: -50, maxLat: 0 };
 
 type ShapeSource = { source: Source; names: string[]; bounds?: Bounds; searchIn?: Bounds };
 
 const asia = (source: Source, names: string[]): ShapeSource => ({ source, names, searchIn: ASIA });
 const africa = (source: Source, names: string[]): ShapeSource => ({ source, names, searchIn: AFRICA });
+const americas = (source: Source, names: string[]): ShapeSource => ({ source, names, searchIn: AMERICAS });
+const oceania = (source: Source, names: string[]): ShapeSource => ({ source, names, searchIn: OCEANIA });
 
 const SHAPES: Record<string, ShapeSource> = {
   alpe: { source: "regions", names: ["ALPS"] },
@@ -110,6 +114,21 @@ const SHAPES: Record<string, ShapeSource> = {
   nil: africa("rivers", ["Nile", "El Bahr el Abyad", "Bahr el Jebel", "Albert Nile", "Victoria Nile", "El Bahr el Azraq", "Abay"]),
   kongo: africa("rivers", ["Congo", "Lualaba"]),
   niger: africa("rivers", ["Niger"]),
+  "skalno-gorovje": americas("regions", ["ROCKY MOUNTAINS"]),
+  apalaci: americas("regions", ["APPALACHIAN MTS."]),
+  "velike-planjave": americas("regions", ["GREAT PLAINS"]),
+  mississippi: americas("rivers", ["Mississippi"]),
+  andi: americas("regions", ["ANDES"]),
+  "amazonsko-nizavje": americas("regions", ["AMAZON BASIN"]),
+  amazonka: americas("rivers", ["Amazonas", "Solimões"]),
+  atakama: americas("regions", ["DESIERTO DE ATACAMA"]),
+  pampe: americas("regions", ["PAMPAS"]),
+  "veliko-razvodno-gorovje": oceania("regions", ["GREAT DIVIDING RANGE"]),
+  murray: oceania("rivers", ["Murray"]),
+  // Območja za vprašanja o skupinah prsti
+  "zahodnosibirsko-nizavje": asia("regions", ["WESTERN SIBERIAN PLAIN"]),
+  "severnosibirsko-nizavje": asia("regions", ["NORTH SIBERIAN LOWLAND"]),
+  "pontska-stepa": { source: "regions", names: ["PONTIC STEPPE"] },
   ljubljanica: {
     source: "riversDetailed",
     names: ["Ljubljanica"],

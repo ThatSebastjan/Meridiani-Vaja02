@@ -5,6 +5,7 @@ import { europeQuestions } from "./content/europe.js";
 import { obcaDruzbenaQuestions } from "./content/obcaDruzbena.js";
 import { obcaFizicnaQuestions } from "./content/obcaFizicna.js";
 import { sloveniaQuestions } from "./content/slovenia.js";
+import { worldQuestions } from "./content/world.js";
 import type { NewQuestion } from "./schema.js";
 
 // Koordinate v dokumentu niso navedene. Pri mestih in točkastih objektih so njihova lokacija,
@@ -333,4 +334,4 @@ const originalQuestions: NewQuestion[] = baseQuestions.map((question) => ({
 }));
 
 // Nove vsebine po sklopih učnega načrta so v mapi content, vsaka datoteka ima svoj razpon številk
-export const seedQuestions: NewQuestion[] = [...originalQuestions, ...obcaFizicnaQuestions, ...obcaDruzbenaQuestions, ...europeQuestions, ...sloveniaQuestions, ...asiaAfricaQuestions];
+export const seedQuestions: NewQuestion[] = [...originalQuestions, ...obcaFizicnaQuestions, ...obcaDruzbenaQuestions, ...europeQuestions, ...sloveniaQuestions, ...asiaAfricaQuestions, ...worldQuestions];
