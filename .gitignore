@@ -1,6 +1,5 @@
 # Nastavitve za docker compose
 .env
-.DS_Store
 
 # Datoteke za AI asistente ne gredo v repozitorij
 .claude/

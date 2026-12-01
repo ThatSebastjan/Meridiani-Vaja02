@@ -2,7 +2,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import { Router } from "express";
 import { requireAuth } from "../auth.js";
 import { db } from "../db/index.js";
-import { gameSessions, questionCategory, topics } from "../db/schema.js";
+import { gameSessions, questionCategory, sessionMode, topics } from "../db/schema.js";
 import { isSessionId } from "../gameHistory.js";
 import { topicExists } from "./topics.js";
 
@@ -12,10 +12,15 @@ type Category = (typeof questionCategory.enumValues)[number];
 const isCategory = (value: unknown): value is Category =>
   typeof value === "string" && (questionCategory.enumValues as readonly string[]).includes(value);
 
+type SessionMode = (typeof sessionMode.enumValues)[number];
+const isSessionMode = (value: unknown): value is SessionMode =>
+  typeof value === "string" && (sessionMode.enumValues as readonly string[]).includes(value);
+
 const publicSession = (session: typeof gameSessions.$inferSelect) => ({
   id: session.id,
   topicId: session.topicId,
   category: session.category,
+  mode: session.mode,
   startedAt: session.startedAt,
   finishedAt: session.finishedAt,
   points: session.points,
@@ -28,8 +33,14 @@ sessionsRouter.use(requireAuth);
 
 // Začne igro za prijavljenega uporabnika; odgovori z njenim id se shranijo v zgodovino
 sessionsRouter.post("/", async (req, res) => {
-  const { topicId, category } = (req.body ?? {}) as Record<string, unknown>;
-  if (typeof topicId !== "string" || !(await topicExists(topicId))) {
+  const { topicId, category, mode = "practice" } = (req.body ?? {}) as Record<string, unknown>;
+  if (!isSessionMode(mode)) {
+    res.status(400).json({ error: `Parameter mode mora biti eden od: ${sessionMode.enumValues.join(", ")}` });
+    return;
+  }
+  // Ponavljanje napak meša vprašanja iz vseh sklopov, zato sklopa nima
+  const needsTopic = mode !== "review";
+  if (needsTopic && (typeof topicId !== "string" || !(await topicExists(topicId)))) {
     res.status(400).json({ error: "Telo zahteve mora vsebovati obstoječ topicId" });
     return;
   }
@@ -40,7 +51,12 @@ sessionsRouter.post("/", async (req, res) => {
 
   const [session] = await db
     .insert(gameSessions)
-    .values({ userId: res.locals.userId, topicId, category: category ?? null })
+    .values({
+      userId: res.locals.userId,
+      topicId: needsTopic ? (topicId as string) : null,
+      category: category ?? null,
+      mode,
+    })
     .returning();
   res.status(201).json(publicSession(session));
 });

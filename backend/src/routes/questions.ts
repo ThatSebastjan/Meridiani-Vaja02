@@ -2,7 +2,7 @@ import { and, eq, ne, sql } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db/index.js";
 import { questionCategory, questions } from "../db/schema.js";
-import type { QuestionMedia } from "../questionMedia.js";
+import { publicQuestionColumns, toPublicQuestion } from "../publicQuestions.js";
 import { optionalAuth } from "../auth.js";
 import { isSessionId, recordAnswer } from "../gameHistory.js";
 import { topicExists } from "./topics.js";
@@ -29,20 +29,8 @@ const isLngLat = (value: unknown): value is LngLat => {
   );
 };
 
-const shuffle = <T>(items: T[]) => {
-  const shuffled = [...items];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled;
-};
-
 const MAX_CHOICE_LENGTH = 200;
 
-// Ime kraja pri klimogramu bi izdalo odgovor, zato ga API pošlje šele po oddaji
-const hideAnswerInMedia = (media: QuestionMedia): QuestionMedia =>
-  media.type === "climateChart" ? { ...media, place: "" } : media;
 
 // Odgovor se shrani samo, če je uporabnik prijavljen in pošlje id svoje igre; sicer igra deluje kot prej
 const saveAnswer = async (
@@ -99,30 +87,13 @@ questionsRouter.get("/", async (req, res) => {
 
   // Brez lng in lat, da pravilni odgovor ni viden pred oddajo
   const rows = await db
-    .select({
-      id: questions.id,
-      prompt: questions.prompt,
-      hint: questions.hint,
-      fact: questions.fact,
-      category: questions.category,
-      maturaOnly: questions.maturaOnly,
-      answerKind: questions.answerKind,
-      options: questions.options,
-      media: questions.media,
-    })
+    .select(publicQuestionColumns)
     .from(questions)
     .where(filter.where)
     .orderBy(sql`random()`)
     .limit(QUESTIONS_PER_GAME);
 
-  // Možnosti premeša, da pravilni odgovor ni vedno prvi (v seedu je prvi)
-  res.json(
-    rows.map(({ options, media, ...row }) => ({
-      ...row,
-      options: options ? shuffle(options) : null,
-      media: media && hideAnswerInMedia(media),
-    })),
-  );
+  res.json(rows.map(toPublicQuestion));
 });
 
 questionsRouter.post("/check", optionalAuth, async (req, res) => {

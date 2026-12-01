@@ -5,6 +5,7 @@ import { authRouter } from "./routes/auth.js";
 import { countryGuessRouter } from "./routes/countryGuess.js";
 import { geoRouter } from "./routes/geo.js";
 import { questionsRouter } from "./routes/questions.js";
+import { reviewRouter } from "./routes/review.js";
 import { meRouter, sessionsRouter } from "./routes/sessions.js";
 import { topicsRouter } from "./routes/topics.js";
 
@@ -20,6 +21,7 @@ app.use("/api/questions", questionsRouter);
 app.use("/api/topics", topicsRouter);
 app.use("/api/sessions", sessionsRouter);
 app.use("/api/me", meRouter);
+app.use("/api/review", reviewRouter);
 app.use("/api/country-guess", countryGuessRouter);
 app.use("/api/geojson", geoRouter);
 

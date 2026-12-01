@@ -56,9 +56,11 @@ Obrisi držav v `src/data/world.geo.json` so iz [Natural Earth](https://www.natu
 | `GET /api/questions?topic=evropa-okvir&category=rivers` | Vrne 10 naključnih vprašanj iz sklopa (kategorija ni obvezna) brez pravilnega odgovora |
 | `GET /api/questions?type=cities\|countries` | Stari način: 10 vprašanj glede na način igre |
 | `POST /api/questions/check` | Preveri odgovor ter vrne pravilni odgovor, točke, `answerKind` in pri območjih ter rekah še obliko `answerGeometry`. Pri vprašanjih z izbiro pošlji `choice` namesto `answer`, odgovor vrne `correctChoice` |
-| `POST /api/sessions` | Začne igro prijavljenega uporabnika (`topicId`, `category`); potreben je žeton |
+| `POST /api/sessions` | Začne igro prijavljenega uporabnika (`topicId`, `category`, `mode`: `practice` ali `review`); potreben je žeton |
 | `POST /api/sessions/:id/finish` | Konča igro in vrne točke ter število pravilnih odgovorov |
 | `GET /api/me/history` | Zadnjih 20 iger prijavljenega uporabnika z imenom sklopa |
+| `GET /api/review` | Do 10 vprašanj, ki jih mora prijavljeni uporabnik ponoviti (»Ponovi napake«) |
+| `GET /api/review/count` | Število vprašanj, ki čakajo na ponovitev |
 | `GET /api/geojson?continent=Europe` | Vrne obrise držav (GeoJSON), brez parametra za cel svet |
 | `POST /api/country-guess/games` | Ustvari igro Ugotovi državo z 10 naključnimi državami |
 | `POST /api/country-guess/games/:id/guess` | Preveri odgovor za trenutno državo, ime razkrije šele pri pravilnem odgovoru |
@@ -190,6 +192,10 @@ Prijavljen uporabnik ob začetku igre dobi `sessionId` (`POST /api/sessions`) in
 | --- | --- |
 | `game_sessions` | Ena igra uporabnika: sklop, kategorija, začetek, konec in seštevki |
 | `answers` | Posamezen odgovor: vprašanje, pravilnost (`yes`, `partially`, `no`), točke in razdalja |
+
+## Ponavljanje napak
+
+Vsak shranjen odgovor premakne vprašanje v enega od petih predalčkov (Leitnerjev sistem, `src/review.ts`). Napačen odgovor ga vrne v prvi predalček in je takoj na voljo za ponovitev, pravilen pa ga premakne višje, kjer čaka 1, 3, 7 ali 16 dni. Stanje je v tabeli `review_items`, igra s `mode: "review"` pa nima sklopa, ker meša vprašanja iz vseh sklopov.
 
 ## Igra Ugotovi državo
 

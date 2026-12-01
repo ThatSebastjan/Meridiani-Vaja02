@@ -143,6 +143,9 @@ export const countryGuessRounds = pgTable(
   (t) => [primaryKey({ columns: [t.gameId, t.position] })],
 );
 
+// practice: običajna igra po sklopu, review: ponavljanje napak
+export const sessionMode = pgEnum("session_mode", ["practice", "review"]);
+
 // Ena odigrana igra prijavljenega uporabnika (sklop in po želji kategorija)
 export const gameSessions = pgTable("game_sessions", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -151,6 +154,7 @@ export const gameSessions = pgTable("game_sessions", {
     .references(() => users.id, { onDelete: "cascade" }),
   topicId: text("topic_id").references(() => topics.id, { onDelete: "set null" }),
   category: questionCategory("category"),
+  mode: sessionMode("mode").notNull().default("practice"),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   finishedAt: timestamp("finished_at", { withTimezone: true }),
   // Seštevki se posodobijo ob vsakem odgovoru, da zgodovina ne potrebuje dodatnega računanja
@@ -182,6 +186,24 @@ export const answers = pgTable(
   },
   // Na isto vprašanje se v eni igri šteje samo prvi odgovor
   (t) => [uniqueIndex("answers_session_question_idx").on(t.sessionId, t.questionId)],
+);
+
+// Stanje ponavljanja za vsako vprašanje, na katero je uporabnik že odgovoril
+export const reviewItems = pgTable(
+  "review_items",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    questionId: integer("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    // Predalček 1–5: višji pomeni bolje naučeno in redkejše ponavljanje
+    box: integer("box").notNull(),
+    dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+    lastAnsweredAt: timestamp("last_answered_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.questionId] })],
 );
 
 export type User = typeof users.$inferSelect;

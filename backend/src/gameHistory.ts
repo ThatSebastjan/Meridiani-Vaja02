@@ -1,6 +1,7 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "./db/index.js";
-import { answers, gameSessions } from "./db/schema.js";
+import { answers, gameSessions, reviewItems } from "./db/schema.js";
+import { nextReview } from "./review.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -10,6 +11,25 @@ type ScoredAnswer = {
   correctness: "yes" | "partially" | "no";
   points: number;
   distanceKm: number | null;
+};
+
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+// Premakne vprašanje v ustrezen predalček za ponavljanje
+const updateReview = async (tx: Transaction, userId: string, questionId: number, correctness: ScoredAnswer["correctness"]) => {
+  const [current] = await tx
+    .select({ box: reviewItems.box })
+    .from(reviewItems)
+    .where(and(eq(reviewItems.userId, userId), eq(reviewItems.questionId, questionId)));
+  const now = new Date();
+  const { box, dueAt } = nextReview(current?.box ?? null, correctness, now);
+  await tx
+    .insert(reviewItems)
+    .values({ userId, questionId, box, dueAt, lastAnsweredAt: now })
+    .onConflictDoUpdate({
+      target: [reviewItems.userId, reviewItems.questionId],
+      set: { box, dueAt, lastAnsweredAt: now },
+    });
 };
 
 // Shrani odgovor v igro, ki pripada uporabniku in še ni končana. Vrne false, če igre ni ali je že končana.
@@ -39,6 +59,7 @@ export const recordAnswer = (userId: string, sessionId: string, questionId: numb
           answerCount: sql`${gameSessions.answerCount} + 1`,
         })
         .where(eq(gameSessions.id, sessionId));
+      await updateReview(tx, userId, questionId, score.correctness);
     }
     return true;
   });
