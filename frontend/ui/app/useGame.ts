@@ -11,11 +11,16 @@ import type {
 import { WORLD_MAP_VIEWS, type WorldMapDisplay, type WorldMapView } from "@meridiani/components";
 import { gameText } from "./gameText";
 
+// Učenje: z namigi in brez časovne omejitve. Preverjanje: brez namigov, z omejenim časom.
+export type StudyStyle = "learn" | "exam";
+export const EXAM_DURATION_MS = 5 * 60 * 1000;
+
 // Igra na zemljevidu z vprašanji iz izbranega sklopa učnega načrta
 export type TopicGameMode = {
   kind: "map";
   id: string;
   name: string;
+  style: StudyStyle;
   selection: QuestionSelection;
   mapView: WorldMapView;
   display: WorldMapDisplay;
@@ -31,7 +36,26 @@ export type CountryGuessGameMode = {
   display: WorldMapDisplay;
 };
 
-export type GameMode = TopicGameMode | CountryGuessGameMode;
+// Ponavljanje napak iz vseh sklopov
+export type ReviewGameMode = {
+  kind: "review";
+  id: string;
+  name: string;
+  style: StudyStyle;
+  mapView: WorldMapView;
+  display: WorldMapDisplay;
+};
+
+export type GameMode = TopicGameMode | CountryGuessGameMode | ReviewGameMode;
+
+export const REVIEW_MODE: ReviewGameMode = {
+  kind: "review",
+  id: "review",
+  name: gameText.review.name,
+  style: "learn",
+  mapView: "World",
+  display: { country: true },
+};
 
 export const COUNTRY_GUESS_MODE: CountryGuessGameMode = {
   kind: "countryGuess",
@@ -43,10 +67,17 @@ export const COUNTRY_GUESS_MODE: CountryGuessGameMode = {
 
 const isWorldMapView = (value: string): value is WorldMapView => Object.hasOwn(WORLD_MAP_VIEWS, value);
 
-export const topicGameMode = (topic: CurriculumTopic, category: QuestionCategory | null): TopicGameMode => ({
+export const topicGameMode = (
+  topic: CurriculumTopic,
+  category: QuestionCategory | null,
+  style: StudyStyle = "learn",
+): TopicGameMode => ({
   kind: "map",
-  id: `${topic.id}:${category ?? "all"}`,
-  name: category ? `${topic.name} · ${gameText.categories[category].name}` : topic.name,
+  id: `${topic.id}:${category ?? "all"}:${style}`,
+  name: [topic.name, category && gameText.categories[category].name, style === "exam" && gameText.study.examShort]
+    .filter(Boolean)
+    .join(" · "),
+  style,
   selection: { topicId: topic.id, category },
   // Neznan pogled iz API-ja ne sme podreti zemljevida
   mapView: isWorldMapView(topic.mapView) ? topic.mapView : "World",

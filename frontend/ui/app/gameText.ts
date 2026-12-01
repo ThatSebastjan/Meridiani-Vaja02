@@ -32,6 +32,22 @@ export const gameText = {
     femaleLabel: 'Ženske',
     mapHighlightNote: 'Območje, o katerem sprašujemo, je na zemljevidu označeno z oranžno.',
   },
+  study: {
+    label: 'Način',
+    learn: 'Učenje',
+    learnDescription: 'Z namigi, brez časovne omejitve.',
+    exam: 'Preverjanje znanja',
+    examDescription: 'Brez namigov, 5 minut za vse odgovore.',
+    examShort: 'preverjanje',
+    timeLeftLabel: 'Preostali čas',
+  },
+  review: {
+    name: 'Ponovi napake',
+    description: (count: number) =>
+      `${count} ${count === 1 ? 'vprašanje čaka' : count === 2 ? 'vprašanji čakata' : count < 5 ? 'vprašanja čakajo' : 'vprašanj čaka'} na ponovitev.`,
+    icon: '🔁',
+    theme: 'Tvoje napake',
+  },
   categories: {
     capitals: { name: 'Glavna mesta', icon: '🏛️' },
     countries: { name: 'Države', icon: '🗺️' },

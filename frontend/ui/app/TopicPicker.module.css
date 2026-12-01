@@ -45,6 +45,55 @@
   text-align: center;
 }
 
+/* Preklop zavzame celo vrstico mreže kartic */
+.studySwitch {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.9rem;
+  background: #edf2ff;
+}
+
+.studyOption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0.8rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.studyOption:focus-visible {
+  outline: 3px solid var(--color-focus);
+}
+
+.studyOptionActive {
+  background: var(--color-surface);
+  box-shadow: 0 0.25rem 0.75rem rgb(20 37 74 / 12%);
+}
+
+.studyLabel {
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.studyDescription {
+  color: var(--color-muted);
+  font-size: 0.74rem;
+}
+
+.reviewCard {
+  border-color: #f2c46d;
+  background: #fff8e8;
+}
+
 @media (max-width: 600px) {
   .icon {
     margin-bottom: 0.7rem;

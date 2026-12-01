@@ -25,7 +25,12 @@ import type {
   ResultSummaryContent,
 } from '@meridiani/components';
 import { EMPTY_MAP_GEO_DATA } from '@/api/apiGeoService';
-import { createGameSession, finishGameSession } from '@/api/apiSessionService';
+import {
+  createGameSession,
+  finishGameSession,
+  getReviewCount,
+  getReviewQuestions,
+} from '@/api/apiSessionService';
 import {
   checkCountryGuess,
   createCountryGuessGame,
@@ -40,7 +45,10 @@ import type { CurriculumTheme, CurriculumTopic, QuestionCategory } from '@/api/t
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
 import {
   COUNTRY_GUESS_MODE,
+  EXAM_DURATION_MS,
+  REVIEW_MODE,
   topicGameMode,
+  type StudyStyle,
   type GameMode,
   type GamePhase,
   type QuestionResult,
@@ -97,6 +105,8 @@ function Game() {
   const [topicsError, setTopicsError] = useState<string | null>(null);
   // Sklop, za katerega igralec izbira kategorijo (drugi korak izbire)
   const [selectedTopic, setSelectedTopic] = useState<CurriculumTopic | null>(null);
+  const [studyStyle, setStudyStyle] = useState<StudyStyle>('learn');
+  const [reviewCount, setReviewCount] = useState(0);
   const gameState = game.phase;
   const display = game.activeMode?.display ?? DEFAULT_DISPLAY;
   const currentQuestion = game.questions[game.questionIndex];
@@ -107,6 +117,9 @@ function Game() {
   const isModalOpen = game.phase === 'selecting' || isPaused;
   const isCountryGuess = game.activeMode?.kind === 'countryGuess';
   const isCountryGuessRunning = isCountryGuess && game.phase === 'started';
+  const isExam = game.activeMode !== null && 'style' in game.activeMode && game.activeMode.style === 'exam';
+  const isExamRunning = isExam && game.phase === 'started';
+  const examTimeLeftMs = Math.max(0, EXAM_DURATION_MS - game.elapsedMs);
   const choiceOptions = currentQuestion && 'options' in currentQuestion ? currentQuestion.options : null;
   const isChoiceQuestion = Boolean(choiceOptions) && currentQuestion?.answerKind === 'choice';
   const currentResult = game.questionResults[game.questionIndex];
@@ -198,14 +211,20 @@ function Game() {
     try {
       const countryGuessGame = mode.kind === 'countryGuess' ? await createCountryGuessGame() : null;
       const questions =
-        mode.kind === 'countryGuess' ? (countryGuessGame?.questions ?? []) : await getQuestionsForTopic(mode.selection);
+        mode.kind === 'countryGuess'
+          ? (countryGuessGame?.questions ?? [])
+          : mode.kind === 'review'
+            ? await getReviewQuestions()
+            : await getQuestionsForTopic(mode.selection);
       if (requestId !== modeRequestId.current) return;
       if (questions.length === 0) {
         dispatch({ type: 'error', message: gameText.errors.noQuestions });
         return;
       }
-      if (mode.kind === 'map' && auth.user) {
-        sessionIdRef.current = await createGameSession(mode.selection)
+      if (mode.kind !== 'countryGuess' && auth.user) {
+        sessionIdRef.current = await createGameSession(
+          mode.kind === 'review' ? { mode: 'review' } : { mode: 'practice', ...mode.selection },
+        )
           .then(({ id }) => id)
           .catch(() => null);
         if (requestId !== modeRequestId.current) return;
@@ -226,7 +245,7 @@ function Game() {
   };
 
   const selectCategory = (topic: CurriculumTopic, category: QuestionCategory | null) =>
-    void selectMode(topicGameMode(topic, category));
+    void selectMode(topicGameMode(topic, category, studyStyle));
 
   const selectMapLocation = (data: WorldMapClickEvent) => {
     if (
@@ -476,8 +495,31 @@ function Game() {
     }
   };
 
+  // Število vprašanj za ponovitev osvežimo ob prijavi in ob vsakem odpiranju izbire sklopa
   useEffect(() => {
-    if (!isCountryGuessRunning) return;
+    if (!auth.user || game.phase !== 'selecting') return;
+    let isCurrent = true;
+    void getReviewCount()
+      .then((count) => {
+        if (isCurrent) setReviewCount(count);
+      })
+      .catch(() => undefined);
+    return () => {
+      isCurrent = false;
+    };
+  }, [auth.user, game.phase]);
+
+  // Ko pri preverjanju znanja poteče čas, se igra konča z dosedanjimi odgovori
+  useEffect(() => {
+    if (isExamRunning && examTimeLeftMs === 0) {
+      finishSession();
+      clearMap();
+      dispatch({ type: 'phase', phase: 'completed' });
+    }
+  });
+
+  useEffect(() => {
+    if (!isCountryGuessRunning && !isExamRunning) return;
     let lastTick = Date.now();
     const interval = setInterval(() => {
       const now = Date.now();
@@ -485,7 +527,7 @@ function Game() {
       lastTick = now;
     }, STOPWATCH_INTERVAL_MS);
     return () => clearInterval(interval);
-  }, [isCountryGuessRunning, dispatch]);
+  }, [isCountryGuessRunning, isExamRunning, dispatch]);
 
   useEffect(() => {
     mapRef.current?.highlightCountries(highlightedCountries);
@@ -617,6 +659,11 @@ function Game() {
               {formatTime(game.elapsedMs)}
             </span>
           )}
+          {isExam && (
+            <span className={styles.stopwatch} role="timer" aria-label={gameText.study.timeLeftLabel}>
+              {formatTime(examTimeLeftMs)}
+            </span>
+          )}
           <GameButton type="pause" label={gameText.controls.pause} hover onClick={() => void pause()} />
           <GameButton type="stop" label={gameText.controls.stop} hover onClick={stop} />
         </FloatingPanel>
@@ -663,7 +710,7 @@ function Game() {
                 key={currentQuestion.id}
                 questionLabel={gameText.question.label(game.questionIndex + 1, game.questions.length)}
                 prompt={currentQuestion.prompt}
-                hint={currentQuestion.hint || undefined}
+                hint={isExam ? undefined : currentQuestion.hint || undefined}
                 media={
                   currentQuestion.media && (
                     <QuestionMedia
@@ -689,7 +736,7 @@ function Game() {
           {gameState === 'started' && !isCountryGuess && !isChoiceQuestion && (
             <FloatingPanel position="left-center" mobilePosition="bottom-center">
               <QuestionPanel
-                question={currentQuestion}
+                question={isExam && currentQuestion ? { ...currentQuestion, hint: '' } : currentQuestion}
                 selectedAnswer={game.selectedAnswer ?? undefined}
                 onSubmit={submitAnswer}
                 feedback={feedback}
@@ -743,6 +790,11 @@ function Game() {
             onSelectCategory={selectCategory}
             onSelectCountryGuess={() => void selectMode(COUNTRY_GUESS_MODE)}
             countryGuessModeId={COUNTRY_GUESS_MODE.id}
+            studyStyle={studyStyle}
+            onStudyStyleChange={setStudyStyle}
+            reviewCount={auth.user ? reviewCount : 0}
+            onSelectReview={() => void selectMode(REVIEW_MODE)}
+            reviewModeId={REVIEW_MODE.id}
           />
         )}
       </CardsModal>
