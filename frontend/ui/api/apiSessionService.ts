@@ -22,7 +22,7 @@ const toSession = (data: unknown): GameSessionSummary => {
   return { id: value.id, points: value.points, correctCount: value.correctCount, answerCount: value.answerCount };
 };
 
-export type SessionRequest = ({ mode: 'practice' } & QuestionSelection) | { mode: 'review' };
+export type SessionRequest = ({ mode: 'practice' | 'exam' } & QuestionSelection) | { mode: 'review' };
 
 // Samo za prijavljene uporabnike: odgovori z id igre se shranijo v zgodovino
 export const createGameSession = async (request: SessionRequest) =>

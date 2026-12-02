@@ -143,8 +143,8 @@ export const countryGuessRounds = pgTable(
   (t) => [primaryKey({ columns: [t.gameId, t.position] })],
 );
 
-// practice: običajna igra po sklopu, review: ponavljanje napak
-export const sessionMode = pgEnum("session_mode", ["practice", "review"]);
+// practice: običajna igra po sklopu, review: ponavljanje napak, exam: preverjanje znanja s časovno omejitvijo
+export const sessionMode = pgEnum("session_mode", ["practice", "review", "exam"]);
 
 // Ena odigrana igra prijavljenega uporabnika (sklop in po želji kategorija)
 export const gameSessions = pgTable("game_sessions", {

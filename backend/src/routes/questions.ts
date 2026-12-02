@@ -33,16 +33,13 @@ const MAX_CHOICE_LENGTH = 200;
 
 
 // Odgovor se shrani samo, če je uporabnik prijavljen in pošlje id svoje igre; sicer igra deluje kot prej
+// Vrne, ali je bil odgovor shranjen (npr. ne po izteku časa pri preverjanju znanja)
 const saveAnswer = async (
   userId: string | null,
   sessionId: unknown,
   questionId: number,
   score: Parameters<typeof recordAnswer>[3],
-) => {
-  if (userId && isSessionId(sessionId)) {
-    await recordAnswer(userId, sessionId, questionId, score);
-  }
-};
+) => (userId && isSessionId(sessionId) ? recordAnswer(userId, sessionId, questionId, score) : false);
 
 export const questionsRouter = Router();
 
@@ -93,7 +90,9 @@ questionsRouter.get("/", async (req, res) => {
     .orderBy(sql`random()`)
     .limit(QUESTIONS_PER_GAME);
 
-  res.json(rows.map(toPublicQuestion));
+  // Pri preverjanju znanja strežnik namigov sploh ne pošlje
+  const withoutHints = req.query.mode === "exam";
+  res.json(rows.map((row) => toPublicQuestion(withoutHints ? { ...row, hint: "" } : row)));
 });
 
 questionsRouter.post("/check", optionalAuth, async (req, res) => {
@@ -132,7 +131,7 @@ questionsRouter.post("/check", optionalAuth, async (req, res) => {
     }
     const isCorrect = choice === correctChoice;
     const points = isCorrect ? MAX_POINTS : 0;
-    await saveAnswer(res.locals.userId, sessionId, questionId as number, {
+    const recorded = await saveAnswer(res.locals.userId, sessionId, questionId as number, {
       correctness: isCorrect ? "yes" : "no",
       points,
       distanceKm: null,
@@ -147,6 +146,7 @@ questionsRouter.post("/check", optionalAuth, async (req, res) => {
       distanceKm: null,
       correctness: isCorrect ? "yes" : "no",
       points,
+      recorded,
     });
     return;
   }
@@ -163,8 +163,8 @@ questionsRouter.post("/check", optionalAuth, async (req, res) => {
         ? scoreCountryAnswer(answer, correctAnswer, country)
         : scoreAnswer(answer, correctAnswer);
 
-  await saveAnswer(res.locals.userId, sessionId, questionId as number, score);
+  const recorded = await saveAnswer(res.locals.userId, sessionId, questionId as number, score);
 
   // correctAnswer ostane točka za oznako na zemljevidu, oblika pa omogoča prikaz celega območja ali reke
-  res.json({ correctAnswer, answerKind, answerGeometry: answerGeometry ?? null, ...score });
+  res.json({ correctAnswer, answerKind, answerGeometry: answerGeometry ?? null, ...score, recorded });
 });

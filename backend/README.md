@@ -53,12 +53,13 @@ Obrisi držav v `src/data/world.geo.json` so iz [Natural Earth](https://www.natu
 | `POST /api/auth/login` | Preveri e-pošto in geslo ter vrne žeton in uporabnika |
 | `GET /api/auth/me` | Vrne prijavljenega uporabnika, potreben je žeton |
 | `GET /api/topics` | Vrne teme in sklope učnega načrta, ki imajo vprašanja, s številom vprašanj po kategorijah |
-| `GET /api/questions?topic=evropa-okvir&category=rivers` | Vrne 10 naključnih vprašanj iz sklopa (kategorija ni obvezna) brez pravilnega odgovora |
+| `GET /api/questions?topic=evropa-okvir&category=rivers` | Vrne 10 naključnih vprašanj iz sklopa (kategorija ni obvezna) brez pravilnega odgovora; z `mode=exam` brez namigov |
 | `GET /api/questions?type=cities\|countries` | Stari način: 10 vprašanj glede na način igre |
 | `POST /api/questions/check` | Preveri odgovor ter vrne pravilni odgovor, točke, `answerKind` in pri območjih ter rekah še obliko `answerGeometry`. Pri vprašanjih z izbiro pošlji `choice` namesto `answer`, odgovor vrne `correctChoice` |
-| `POST /api/sessions` | Začne igro prijavljenega uporabnika (`topicId`, `category`, `mode`: `practice` ali `review`); potreben je žeton |
+| `POST /api/sessions` | Začne igro prijavljenega uporabnika (`topicId`, `category`, `mode`: `practice`, `exam` ali `review`); potreben je žeton |
 | `POST /api/sessions/:id/finish` | Konča igro in vrne točke ter število pravilnih odgovorov |
 | `GET /api/me/history` | Zadnjih 20 iger prijavljenega uporabnika z imenom sklopa |
+| `GET /api/me/progress` | Obvladanost po sklopih, šibke točke in pripravljenost na maturo |
 | `GET /api/review` | Do 10 vprašanj, ki jih mora prijavljeni uporabnik ponoviti (»Ponovi napake«) |
 | `GET /api/review/count` | Število vprašanj, ki čakajo na ponovitev |
 | `GET /api/geojson?continent=Europe` | Vrne obrise držav (GeoJSON), brez parametra za cel svet |
@@ -196,6 +197,12 @@ Prijavljen uporabnik ob začetku igre dobi `sessionId` (`POST /api/sessions`) in
 ## Ponavljanje napak
 
 Vsak shranjen odgovor premakne vprašanje v enega od petih predalčkov (Leitnerjev sistem, `src/review.ts`). Napačen odgovor ga vrne v prvi predalček in je takoj na voljo za ponovitev, pravilen pa ga premakne višje, kjer čaka 1, 3, 7 ali 16 dni. Stanje je v tabeli `review_items`, igra s `mode: "review"` pa nima sklopa, ker meša vprašanja iz vseh sklopov.
+
+## Preverjanje znanja in napredek
+
+Igra z `mode: "exam"` ima 5 minut (`src/exam.ts`). Strežnik pri `mode=exam` ne pošlje namigov, odgovori po izteku časa (z 10 sekundami rezerve) pa se ne shranijo; `check` takrat vrne `recorded: false`.
+
+`GET /api/me/progress` za vsak sklop upošteva zadnji odgovor na vsako vprašanje (pravilen 1, delno pravilen ½, napačen 0). Obvladanost je delež vseh vprašanj sklopa, uspešnost delež med že odgovorjenimi, pripravljenost na maturo pa obvladanost vse snovi v aplikaciji. Šibke točke so do trije sklopi z vsaj dvema odgovoroma in uspešnostjo pod 70 %. Izračun je v `src/progress.ts`.
 
 ## Igra Ugotovi državo
 

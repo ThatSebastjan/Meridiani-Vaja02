@@ -125,10 +125,13 @@ export const getTopics = async (): Promise<CurriculumTheme[]> => {
   return data;
 };
 
-export const getQuestionsForTopic = async ({ topicId, category }: QuestionSelection): Promise<Question[]> => {
+export const getQuestionsForTopic = async ({ topicId, category, exam }: QuestionSelection): Promise<Question[]> => {
   const query = new URLSearchParams({ topic: topicId });
   if (category) {
     query.set('category', category);
+  }
+  if (exam) {
+    query.set('mode', 'exam');
   }
   const data = await requestJson(`/questions?${query}`);
 

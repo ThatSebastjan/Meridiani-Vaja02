@@ -1,6 +1,7 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "./db/index.js";
 import { answers, gameSessions, reviewItems } from "./db/schema.js";
+import { isExamExpired } from "./exam.js";
 import { nextReview } from "./review.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -36,11 +37,12 @@ const updateReview = async (tx: Transaction, userId: string, questionId: number,
 export const recordAnswer = (userId: string, sessionId: string, questionId: number, score: ScoredAnswer) =>
   db.transaction(async (tx) => {
     const [session] = await tx
-      .select({ id: gameSessions.id })
+      .select({ id: gameSessions.id, mode: gameSessions.mode, startedAt: gameSessions.startedAt })
       .from(gameSessions)
       .where(and(eq(gameSessions.id, sessionId), eq(gameSessions.userId, userId), isNull(gameSessions.finishedAt)))
       .for("update");
-    if (!session) {
+    // Odgovor po izteku časa pri preverjanju znanja ne šteje
+    if (!session || (session.mode === "exam" && isExamExpired(session.startedAt, new Date()))) {
       return false;
     }
 

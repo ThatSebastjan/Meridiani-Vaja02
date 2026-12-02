@@ -223,7 +223,9 @@ function Game() {
       }
       if (mode.kind !== 'countryGuess' && auth.user) {
         sessionIdRef.current = await createGameSession(
-          mode.kind === 'review' ? { mode: 'review' } : { mode: 'practice', ...mode.selection },
+          mode.kind === 'review'
+            ? { mode: 'review' }
+            : { mode: mode.style === 'exam' ? 'exam' : 'practice', topicId: mode.selection.topicId, category: mode.selection.category },
         )
           .then(({ id }) => id)
           .catch(() => null);

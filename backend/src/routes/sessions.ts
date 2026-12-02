@@ -1,8 +1,10 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNotNull, isNull, ne } from "drizzle-orm";
 import { Router } from "express";
 import { requireAuth } from "../auth.js";
 import { db } from "../db/index.js";
-import { gameSessions, questionCategory, sessionMode, topics } from "../db/schema.js";
+import { answers, gameSessions, questionCategory, questions, sessionMode, themes, topics } from "../db/schema.js";
+import { EXAM_DURATION_MS } from "../exam.js";
+import { computeProgress } from "../progress.js";
 import { isSessionId } from "../gameHistory.js";
 import { topicExists } from "./topics.js";
 
@@ -21,6 +23,8 @@ const publicSession = (session: typeof gameSessions.$inferSelect) => ({
   topicId: session.topicId,
   category: session.category,
   mode: session.mode,
+  // Pri preverjanju znanja frontend iz tega izračuna preostali čas
+  timeLimitMs: session.mode === "exam" ? EXAM_DURATION_MS : null,
   startedAt: session.startedAt,
   finishedAt: session.finishedAt,
   points: session.points,
@@ -96,4 +100,37 @@ meRouter.get("/history", async (_req, res) => {
     .limit(HISTORY_LIMIT);
 
   res.json(rows.map(({ session, topicName }) => ({ ...publicSession(session), topicName })));
+});
+
+// Obvladanost po sklopih, šibke točke in pripravljenost na maturo
+meRouter.get("/progress", async (_req, res) => {
+  const [topicRows, latestAnswers] = await Promise.all([
+    db
+      .select({
+        id: topics.id,
+        name: topics.name,
+        themeId: themes.id,
+        themeName: themes.name,
+        questionCount: count(questions.id),
+      })
+      .from(topics)
+      .innerJoin(themes, eq(topics.themeId, themes.id))
+      .innerJoin(questions, and(eq(questions.topicId, topics.id), ne(questions.category, "guess_country")))
+      .groupBy(topics.id, themes.id)
+      .orderBy(asc(themes.sortOrder), asc(topics.sortOrder)),
+    // Zadnji odgovor na vsako vprašanje
+    db
+      .selectDistinctOn([answers.questionId], { topicId: questions.topicId, correctness: answers.correctness })
+      .from(answers)
+      .innerJoin(questions, eq(answers.questionId, questions.id))
+      .where(and(eq(answers.userId, res.locals.userId), isNotNull(questions.topicId)))
+      .orderBy(answers.questionId, desc(answers.answeredAt)),
+  ]);
+
+  res.json(
+    computeProgress(
+      topicRows,
+      latestAnswers.map(({ topicId, correctness }) => ({ topicId: topicId!, correctness })),
+    ),
+  );
 });

@@ -160,6 +160,8 @@ export interface QuestionSelection {
   topicId: string;
   // Brez kategorije pridejo vprašanja iz vseh kategorij sklopa
   category: QuestionCategory | null;
+  // Pri preverjanju znanja strežnik ne pošlje namigov
+  exam?: boolean;
 }
 
 export type GeoJsonPosition = Position;

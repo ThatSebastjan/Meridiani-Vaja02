@@ -78,7 +78,7 @@ export const topicGameMode = (
     .filter(Boolean)
     .join(" · "),
   style,
-  selection: { topicId: topic.id, category },
+  selection: { topicId: topic.id, category, exam: style === "exam" },
   // Neznan pogled iz API-ja ne sme podreti zemljevida
   mapView: isWorldMapView(topic.mapView) ? topic.mapView : "World",
   display: { country: true },
