@@ -1,6 +1,7 @@
 import "dotenv/config";
 import cors from "cors";
 import express, { type ErrorRequestHandler } from "express";
+import { achievementsRouter, dailyRouter } from "./routes/achievements.js";
 import { authRouter } from "./routes/auth.js";
 import { countryGuessRouter } from "./routes/countryGuess.js";
 import { geoRouter } from "./routes/geo.js";
@@ -22,6 +23,8 @@ app.use("/api/topics", topicsRouter);
 app.use("/api/sessions", sessionsRouter);
 app.use("/api/me", meRouter);
 app.use("/api/review", reviewRouter);
+app.use("/api/daily", dailyRouter);
+app.use("/api/me/achievements", achievementsRouter);
 app.use("/api/country-guess", countryGuessRouter);
 app.use("/api/geojson", geoRouter);
 

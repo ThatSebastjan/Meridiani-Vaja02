@@ -42,8 +42,8 @@ sessionsRouter.post("/", async (req, res) => {
     res.status(400).json({ error: `Parameter mode mora biti eden od: ${sessionMode.enumValues.join(", ")}` });
     return;
   }
-  // Ponavljanje napak meša vprašanja iz vseh sklopov, zato sklopa nima
-  const needsTopic = mode !== "review";
+  // Ponavljanje napak in dnevni izziv mešata vprašanja iz vseh sklopov, zato sklopa nimata
+  const needsTopic = mode !== "review" && mode !== "daily";
   if (needsTopic && (typeof topicId !== "string" || !(await topicExists(topicId)))) {
     res.status(400).json({ error: "Telo zahteve mora vsebovati obstoječ topicId" });
     return;
@@ -102,8 +102,8 @@ meRouter.get("/history", async (_req, res) => {
   res.json(rows.map(({ session, topicName }) => ({ ...publicSession(session), topicName })));
 });
 
-// Obvladanost po sklopih, šibke točke in pripravljenost na maturo
-meRouter.get("/progress", async (_req, res) => {
+// Obvladanost po sklopih, šibke točke in pripravljenost na maturo (uporabljajo jo tudi značke)
+export const loadProgress = async (userId: string) => {
   const [topicRows, latestAnswers] = await Promise.all([
     db
       .select({
@@ -123,14 +123,16 @@ meRouter.get("/progress", async (_req, res) => {
       .selectDistinctOn([answers.questionId], { topicId: questions.topicId, correctness: answers.correctness })
       .from(answers)
       .innerJoin(questions, eq(answers.questionId, questions.id))
-      .where(and(eq(answers.userId, res.locals.userId), isNotNull(questions.topicId)))
+      .where(and(eq(answers.userId, userId), isNotNull(questions.topicId)))
       .orderBy(answers.questionId, desc(answers.answeredAt)),
   ]);
 
-  res.json(
-    computeProgress(
-      topicRows,
-      latestAnswers.map(({ topicId, correctness }) => ({ topicId: topicId!, correctness })),
-    ),
+  return computeProgress(
+    topicRows,
+    latestAnswers.map(({ topicId, correctness }) => ({ topicId: topicId!, correctness })),
   );
+};
+
+meRouter.get("/progress", async (_req, res) => {
+  res.json(await loadProgress(res.locals.userId));
 });

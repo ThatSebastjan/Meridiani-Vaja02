@@ -64,6 +64,13 @@
       "when": 1795980009819,
       "tag": "0008_exam_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795980244162,
+      "tag": "0009_daily_challenge",
+      "breakpoints": true
     }
   ]
 }
