@@ -59,6 +59,7 @@ import TopicPicker from './TopicPicker';
 import { useAuth } from './useAuth';
 import AccountControls from './AccountControls';
 import AuthDialog from './AuthDialog';
+import Dashboard from './Dashboard';
 import PointsAward from './PointsAward';
 import styles from './page.module.css';
 
@@ -100,6 +101,7 @@ function Game() {
   const isMapReady = isMapLoaded && geojson.features.length > 0;
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isProgressOpen, setIsProgressOpen] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const [themes, setThemes] = useState<CurriculumTheme[] | null>(null);
   const [topicsError, setTopicsError] = useState<string | null>(null);
@@ -244,6 +246,15 @@ function Game() {
         dispatch({ type: 'loading', modeId: null });
       }
     }
+  };
+
+  // Iz pregleda napredka odpre izbiro kategorije za šibki sklop
+  const practiceTopic = (topicId: string) => {
+    const topic = themes?.flatMap((theme) => theme.topics).find(({ id }) => id === topicId);
+    setIsProgressOpen(false);
+    if (!topic) return;
+    setSelectedTopic(topic);
+    start();
   };
 
   const selectCategory = (topic: CurriculumTopic, category: QuestionCategory | null) =>
@@ -650,7 +661,12 @@ function Game() {
             hover
             onClick={() => setIsHelpOpen(true)}
           />
-          <AccountControls user={auth.user} onLogin={() => setIsAuthOpen(true)} onLogout={auth.logout} />
+          <AccountControls
+            user={auth.user}
+            onLogin={() => setIsAuthOpen(true)}
+            onLogout={auth.logout}
+            onOpenProgress={() => setIsProgressOpen(true)}
+          />
         </FloatingPanel>
       )}
       {gameState === 'started' && (
@@ -800,6 +816,9 @@ function Game() {
           />
         )}
       </CardsModal>
+      {isProgressOpen && auth.user && (
+        <Dashboard onClose={() => setIsProgressOpen(false)} onPractice={practiceTopic} />
+      )}
       {isAuthOpen && (
         <AuthDialog onClose={() => setIsAuthOpen(false)} onLogin={auth.login} onRegister={auth.register} />
       )}

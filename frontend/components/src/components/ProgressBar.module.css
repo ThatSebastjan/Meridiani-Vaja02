@@ -1,0 +1,72 @@
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+}
+
+.label {
+  overflow: hidden;
+  color: var(--color-text);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value {
+  flex: none;
+  color: var(--color-text-strong);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.track {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8edf7;
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 400ms ease;
+}
+
+.low {
+  background: #e0646f;
+}
+
+.medium {
+  background: #e7b33f;
+}
+
+.high {
+  background: #48b06b;
+}
+
+.detail {
+  color: var(--color-muted);
+  font-size: 0.72rem;
+}
+
+.large .header {
+  font-size: 1rem;
+}
+
+.large .track {
+  height: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}

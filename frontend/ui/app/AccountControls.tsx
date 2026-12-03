@@ -6,6 +6,7 @@ type AccountControlsProps = {
   user: AuthUser | null;
   onLogin: () => void;
   onLogout: () => void;
+  onOpenProgress: () => void;
 };
 
 const UserIcon = () => (
@@ -15,7 +16,13 @@ const UserIcon = () => (
   </svg>
 );
 
-function AccountControls({ user, onLogin, onLogout }: AccountControlsProps) {
+const ProgressIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+  </svg>
+);
+
+function AccountControls({ user, onLogin, onLogout, onOpenProgress }: AccountControlsProps) {
   if (!user) {
     return (
       <button type="button" className={styles.account} onClick={onLogin}>
@@ -26,13 +33,19 @@ function AccountControls({ user, onLogin, onLogout }: AccountControlsProps) {
   }
 
   return (
-    <div className={styles.account}>
-      <UserIcon />
-      <span className={styles.accountName}>{user.username}</span>
-      <button type="button" className={styles.logout} onClick={onLogout}>
-        {gameText.auth.logoutLabel}
+    <>
+      <button type="button" className={styles.account} onClick={onOpenProgress}>
+        <ProgressIcon />
+        {gameText.dashboard.openLabel}
       </button>
-    </div>
+      <div className={styles.account}>
+        <UserIcon />
+        <span className={styles.accountName}>{user.username}</span>
+        <button type="button" className={styles.logout} onClick={onLogout}>
+          {gameText.auth.logoutLabel}
+        </button>
+      </div>
+    </>
   );
 }
 

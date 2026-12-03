@@ -39,6 +39,8 @@ export { default as PlayerScore } from './components/PlayerScore';
 export type { PlayerScoreProps } from './components/PlayerScore';
 export { default as PopulationPyramid } from './components/PopulationPyramid';
 export type { PopulationGroup, PopulationPyramidProps } from './components/PopulationPyramid';
+export { default as ProgressBar } from './components/ProgressBar';
+export type { ProgressBarProps } from './components/ProgressBar';
 export { default as QuestionPanel } from './components/QuestionPanel';
 export type {
   QuestionFeedback,
