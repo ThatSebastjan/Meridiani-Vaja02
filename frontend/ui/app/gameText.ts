@@ -57,7 +57,7 @@ export const gameText = {
     error: 'Napredka trenutno ni mogoče naložiti. Poskusi znova.',
     readinessTitle: 'Pripravljenost na maturo',
     readinessLabel: 'Obvladana snov',
-    readinessHint: 'Delež vseh vprašanj v aplikaciji, na katera si nazadnje odgovoril pravilno.',
+    readinessHint: 'Delež vseh vprašanj v aplikaciji, pri katerih je bil tvoj zadnji odgovor pravilen.',
     answered: 'odgovorjenih vprašanj',
     correct: 'pravilnih',
     weakTitle: 'Šibke točke',
@@ -90,7 +90,7 @@ export const gameText = {
     streakTitle: 'Niz dni',
     streakCurrent: (days: number) => `${days} ${days === 1 ? 'dan' : days === 2 ? 'dneva' : days < 5 ? 'dnevi' : 'dni'} zapored`,
     streakBest: (days: number) => `Najdaljši niz: ${days}`,
-    streakToday: 'Danes si že igral. Tako naprej!',
+    streakToday: 'Današnja igra je opravljena. Tako naprej!',
     streakNotToday: 'Odigraj danes vsaj eno igro, da niz ne pade.',
     earned: (count: number, total: number) => `${count} od ${total} značk`,
     progress: (current: number, target: number) => `${current} / ${target}`,
@@ -129,8 +129,8 @@ export const gameText = {
     pointsLabel: (maximumPoints: number) => `od ${maximumPoints} točk`,
     resultMessage: (correctAnswers: number, totalQuestions: number, percentage: number) =>
       percentage === 100
-        ? 'Odlično — pravilno si odgovoril na vsa vprašanja.'
-        : `Pravilno si odgovoril na ${correctAnswers} od ${totalQuestions} vprašanj.`,
+        ? 'Vse pravilno. Ta snov ti gre odlično.'
+        : `Pravilnih odgovorov: ${correctAnswers} od ${totalQuestions} (${percentage} %).`,
     correctLabel: 'Pravilno',
     partiallyCorrectLabel: 'Deloma',
     incorrectLabel: 'Napačno',
@@ -141,7 +141,7 @@ export const gameText = {
     pointsUnit: 'točk',
     replayLabel: 'Igraj znova',
   },
-  playerName: 'Raziskovalec',
+  playerName: 'Tvoj rezultat',
   playerPointsLabel: 'Točke',
   question: {
     label: (questionNumber: number, totalQuestions: number) => `Vprašanje ${questionNumber} od ${totalQuestions}`,
@@ -167,8 +167,8 @@ export const gameText = {
       pointsLabel: (totalQuestions: number) => `od ${totalQuestions} zadetkov`,
       resultMessage: (correctAnswers: number, totalQuestions: number, percentage: number) =>
         percentage === 100
-          ? 'Odlično — prepoznal si vse države.'
-          : `Prepoznal si ${correctAnswers} od ${totalQuestions} držav.`,
+          ? 'Vse države prepoznane.'
+          : `Prepoznanih držav: ${correctAnswers} od ${totalQuestions} (${percentage} %).`,
       pointsUnit: 'od 1',
     },
   },
@@ -183,31 +183,32 @@ export const gameText = {
     updateGame: (error: string) => `Igre ni bilo mogoče posodobiti. ${error}`,
   },
   feedback: {
-    correct: 'Pravilno!',
     insideArea: 'V območju',
     correctChoice: 'Pravilno',
     incorrectChoice: 'Napačno',
     onRiver: 'Ob reki',
-    partiallyCorrect: 'Skoraj — odgovor je delno pravilen.',
-    correctLocation: (coordinates: string) => `Pravilna lokacija je ${coordinates}.`,
   },
   instructions: {
     backLabel: 'Nazaj',
-    eyebrow: 'KAKO IGRATI',
-    title: 'Razišči svet, vprašanje za vprašanjem.',
-    description: 'Izberi izziv, poišči odgovor na zemljevidu in ga oddaj za točke.',
+    eyebrow: 'KAKO DELUJE',
+    title: 'Geografija po učnem načrtu, na zemljevidu.',
+    description: 'Vadi snov za pouk in maturo: iskanje na zemljevidu, klimograme, starostne piramide in prsti.',
     steps: [
       {
-        title: 'Izberi izziv.',
-        description: 'Za začetek izberi sklop iz učnega načrta ali izziv.',
+        title: 'Izberi sklop.',
+        description: 'Teme in sklopi so enaki kot v učnem načrtu. Igraš lahko vse kategorije sklopa ali samo eno.',
       },
       {
-        title: 'Poišči odgovor.',
-        description: 'Preberi vprašanje in namig, nato na zemljevidu izberi kraj.',
+        title: 'Izberi način.',
+        description: 'Pri učenju imaš namige in neomejen čas, pri preverjanju znanja 5 minut in nobenega namiga.',
       },
       {
-        title: 'Oddaj odgovor in zbiraj točke.',
-        description: 'Za pravilne odgovore na vprašanja v izbranem načinu igre osvoji točke.',
+        title: 'Odgovori in preberi razlago.',
+        description: 'Po vsakem odgovoru vidiš pravilno rešitev na zemljevidu in kratko razlago.',
+      },
+      {
+        title: 'Spremljaj napredek.',
+        description: 'S prijavo se shranijo rezultati, napake se vrnejo v »Ponovi napake«, napredek pa vidiš po sklopih.',
       },
     ],
   },
@@ -216,7 +217,7 @@ export const gameText = {
     stop: 'Končaj igro',
     back: 'Nazaj',
     pausedEyebrow: 'IGRA JE ZAČASNO USTAVLJENA',
-    readyEyebrow: 'SI PRIPRAVLJEN NA RAZISKOVANJE?',
+    readyEyebrow: 'GEOGRAFIJA ZA GIMNAZIJO',
     pausedTitle: 'Igra je začasno ustavljena',
     chooseModeTitle: 'Izberi sklop',
     pausedDescription: 'Nadaljuj trenutno igro ali začni novo.',
@@ -244,7 +245,7 @@ export const gameText = {
     },
     register: {
       title: 'Nov račun',
-      description: 'Igraj pod svojim uporabniškim imenom.',
+      description: 'S prijavo se shranjujejo rezultati, napredek in značke.',
       submit: 'Ustvari račun',
       switchQuestion: 'Že imaš račun?',
       switchAction: 'Prijavi se',
@@ -259,7 +260,7 @@ export const gameText = {
   },
   footer: {
     name: 'Meridiani',
-    description: 'Šolski projekt',
+    description: 'Geografija za gimnazijce',
   },
 } as const;
 

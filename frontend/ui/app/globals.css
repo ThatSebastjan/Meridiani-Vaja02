@@ -18,6 +18,14 @@ body {
 body {
   color: var(--color-text);
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: 'tnum' 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Vidna oznaka fokusa za upravljanje s tipkovnico */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 button {

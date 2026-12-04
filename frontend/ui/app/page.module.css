@@ -216,6 +216,23 @@ button.account:focus-visible,
 }
 
 @media (max-width: 600px) {
+  /* Na telefonu gumbi za račun, napredek in niz ne smejo preseči širine zaslona */
+  .readyControls {
+    flex-wrap: wrap;
+    max-width: calc(100vw - 1.5rem);
+    gap: 0.4rem;
+  }
+
+  .account,
+  .streak {
+    height: 2.4rem;
+    padding: 0 0.75rem;
+    font-size: 0.78rem;
+  }
+
+  .accountName {
+    max-width: 6rem;
+  }
 
 
   .gameControls {

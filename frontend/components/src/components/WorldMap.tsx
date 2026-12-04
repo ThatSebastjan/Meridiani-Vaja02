@@ -254,6 +254,8 @@ const createMap = (
     center: WORLD_MAP_VIEWS[view].center,
     zoom: WORLD_MAP_VIEWS[view].zoom,
     minZoom: MIN_ZOOM,
+    // Strnjena navedba virov ne prekrije noge strani na telefonu
+    attributionControl: { compact: true },
     maxZoom: 10,
     dragPan: true,
     scrollZoom: true,

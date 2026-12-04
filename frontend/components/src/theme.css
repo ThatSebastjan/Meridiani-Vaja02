@@ -1,16 +1,17 @@
 :root {
-  --color-primary: #4568d4;
-  --color-primary-hover: #3455bd;
-  --color-focus: #ffd66b;
-  --color-text: #17213d;
-  --color-muted: #68738e;
-  --color-text-strong: #28334f;
-  --color-border: #e4e9f4;
+  /* Bolj umirjena, »odrasla« paleta za dijake: temnejša modra, nevtralne površine */
+  --color-primary: #3651c9;
+  --color-primary-hover: #2a43ad;
+  --color-focus: #ffcf4d;
+  --color-text: #111a33;
+  --color-muted: #5d6781;
+  --color-text-strong: #222c47;
+  --color-border: #e1e6f0;
   --color-surface: #fff;
-  --color-card: #f7f9ff;
+  --color-card: #f6f8fc;
   --border-glass: 1px solid rgb(255 255 255 / 80%);
-  --shadow-button: 0 0.75rem 2rem rgb(35 57 125 / 28%);
-  --shadow-floating: 0 0.5rem 1.5rem rgb(20 37 74 / 15%);
-  --shadow-panel: 0 1.5rem 5rem rgb(9 20 48 / 30%);
-  --radius-card: 1rem;
+  --shadow-button: 0 0.6rem 1.5rem rgb(35 57 125 / 24%);
+  --shadow-floating: 0 0.4rem 1.2rem rgb(20 37 74 / 12%);
+  --shadow-panel: 0 1.25rem 4rem rgb(9 20 48 / 26%);
+  --radius-card: 0.85rem;
 }

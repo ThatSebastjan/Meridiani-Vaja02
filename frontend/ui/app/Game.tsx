@@ -370,13 +370,6 @@ function Game() {
 
       const answerFeedback: QuestionFeedback =
         result.correctness === 'yes' ? 'correct' : result.correctness === 'partially' ? 'close' : 'incorrect';
-      const feedbackMessage =
-        result.correctness === 'yes'
-          ? gameText.feedback.correct
-          : result.correctness === 'partially'
-            ? gameText.feedback.partiallyCorrect
-            : gameText.feedback.correctLocation(formatCoordinates(result.correctAnswer));
-
       const questionResult: QuestionResult = {
         prompt: currentQuestion.prompt,
         submittedAnswer: answer,

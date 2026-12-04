@@ -4,7 +4,8 @@
   padding: clamp(1.25rem, 3vw, 2.25rem);
 }
 
-.withBack {
+/* Dvojni razred, da prostora za gumb Nazaj ne povozi odmik komponente Modal */
+.modal.withBack {
   padding-top: 5rem;
 }
 
@@ -57,8 +58,14 @@
     padding: 1.25rem 1rem;
   }
 
-  .withBack {
+  .modal.withBack {
     padding-top: 4.5rem;
+  }
+
+  /* Gumb Nazaj na telefonu ne sme prekriti naslova */
+  .backRow {
+    top: 1rem;
+    left: 1rem;
   }
 
   .cards {
