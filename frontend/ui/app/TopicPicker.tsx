@@ -20,6 +20,9 @@ type TopicPickerProps = {
   reviewCount: number;
   onSelectReview: () => void;
   reviewModeId: string;
+  dailyDone: boolean;
+  onSelectDaily: () => void;
+  dailyModeId: string;
 };
 
 const modeId = (topic: CurriculumTopic, category: QuestionCategory | null, style: StudyStyle) =>
@@ -66,9 +69,23 @@ const TopicList = ({
   reviewCount,
   onSelectReview,
   reviewModeId,
+  dailyDone,
+  onSelectDaily,
+  dailyModeId,
 }: Omit<TopicPickerProps, 'selectedTopic' | 'onSelectCategory' | 'studyStyle' | 'onStudyStyleChange'>) => (
   <>
     {themes === null && <p className={styles.status}>{gameText.topics.loading}</p>}
+    <Card onClick={onSelectDaily} className={dailyDone ? styles.dailyDone : styles.dailyCard}>
+      <span className={styles.eyebrow}>{gameText.daily.theme}</span>
+      <span className={styles.title}>
+        {gameText.daily.icon} {gameText.daily.name}
+      </span>
+      <span className={styles.description}>{dailyDone ? gameText.daily.doneDescription : gameText.daily.description}</span>
+      <ActionLabel
+        isLoading={loadingModeId === dailyModeId}
+        label={dailyDone ? gameText.daily.doneLabel : gameText.modes.startAction}
+      />
+    </Card>
     {reviewCount > 0 && (
       <Card onClick={onSelectReview} className={styles.reviewCard}>
         <span className={styles.eyebrow}>{gameText.review.theme}</span>

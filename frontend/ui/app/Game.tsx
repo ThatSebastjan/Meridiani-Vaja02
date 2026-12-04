@@ -45,6 +45,7 @@ import type { CurriculumTheme, CurriculumTopic, QuestionCategory } from '@/api/t
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
 import {
   COUNTRY_GUESS_MODE,
+  DAILY_MODE,
   EXAM_DURATION_MS,
   REVIEW_MODE,
   topicGameMode,
@@ -60,6 +61,8 @@ import { useAuth } from './useAuth';
 import AccountControls from './AccountControls';
 import AuthDialog from './AuthDialog';
 import Dashboard from './Dashboard';
+import AchievementsDialog from './AchievementsDialog';
+import { getAchievements, getDailyChallenge, type Achievements } from '@/api/apiAchievementsService';
 import PointsAward from './PointsAward';
 import styles from './page.module.css';
 
@@ -102,6 +105,8 @@ function Game() {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isProgressOpen, setIsProgressOpen] = useState(false);
+  const [isAchievementsOpen, setIsAchievementsOpen] = useState(false);
+  const [achievements, setAchievements] = useState<Achievements | null>(null);
   const [mapError, setMapError] = useState<string | null>(null);
   const [themes, setThemes] = useState<CurriculumTheme[] | null>(null);
   const [topicsError, setTopicsError] = useState<string | null>(null);
@@ -217,7 +222,9 @@ function Game() {
           ? (countryGuessGame?.questions ?? [])
           : mode.kind === 'review'
             ? await getReviewQuestions()
-            : await getQuestionsForTopic(mode.selection);
+            : mode.kind === 'daily'
+              ? (await getDailyChallenge()).questions
+              : await getQuestionsForTopic(mode.selection);
       if (requestId !== modeRequestId.current) return;
       if (questions.length === 0) {
         dispatch({ type: 'error', message: gameText.errors.noQuestions });
@@ -225,8 +232,8 @@ function Game() {
       }
       if (mode.kind !== 'countryGuess' && auth.user) {
         sessionIdRef.current = await createGameSession(
-          mode.kind === 'review'
-            ? { mode: 'review' }
+          mode.kind === 'review' || mode.kind === 'daily'
+            ? { mode: mode.kind }
             : { mode: mode.style === 'exam' ? 'exam' : 'practice', topicId: mode.selection.topicId, category: mode.selection.category },
         )
           .then(({ id }) => id)
@@ -522,6 +529,20 @@ function Game() {
     };
   }, [auth.user, game.phase]);
 
+  // Niz in značke osvežimo ob prijavi in po vsaki končani igri
+  useEffect(() => {
+    if (!auth.user || (game.phase !== 'ready' && game.phase !== 'completed')) return;
+    let isCurrent = true;
+    void getAchievements()
+      .then((loaded) => {
+        if (isCurrent) setAchievements(loaded);
+      })
+      .catch(() => undefined);
+    return () => {
+      isCurrent = false;
+    };
+  }, [auth.user, game.phase]);
+
   // Ko pri preverjanju znanja poteče čas, se igra konča z dosedanjimi odgovori
   useEffect(() => {
     if (isExamRunning && examTimeLeftMs === 0) {
@@ -667,6 +688,12 @@ function Game() {
             onLogout={auth.logout}
             onOpenProgress={() => setIsProgressOpen(true)}
           />
+          {auth.user && achievements && (
+            <button type="button" className={styles.streak} onClick={() => setIsAchievementsOpen(true)}>
+              <span aria-hidden="true">🔥</span>
+              {gameText.achievements.streakLabel(achievements.streak.current)}
+            </button>
+          )}
         </FloatingPanel>
       )}
       {gameState === 'started' && (
@@ -813,11 +840,17 @@ function Game() {
             reviewCount={auth.user ? reviewCount : 0}
             onSelectReview={() => void selectMode(REVIEW_MODE)}
             reviewModeId={REVIEW_MODE.id}
+            dailyDone={Boolean(auth.user && achievements?.dailyDoneToday)}
+            onSelectDaily={() => void selectMode(DAILY_MODE)}
+            dailyModeId={DAILY_MODE.id}
           />
         )}
       </CardsModal>
       {isProgressOpen && auth.user && (
         <Dashboard onClose={() => setIsProgressOpen(false)} onPractice={practiceTopic} />
+      )}
+      {isAchievementsOpen && auth.user && (
+        <AchievementsDialog achievements={achievements} onClose={() => setIsAchievementsOpen(false)} />
       )}
       {isAuthOpen && (
         <AuthDialog onClose={() => setIsAuthOpen(false)} onLogin={auth.login} onRegister={auth.register} />

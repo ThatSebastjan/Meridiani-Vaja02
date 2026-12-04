@@ -46,7 +46,19 @@ export type ReviewGameMode = {
   display: WorldMapDisplay;
 };
 
-export type GameMode = TopicGameMode | CountryGuessGameMode | ReviewGameMode;
+// Dnevni izziv: isti nabor vprašanj za vse dijake
+export type DailyGameMode = Omit<ReviewGameMode, "kind"> & { kind: "daily" };
+
+export type GameMode = TopicGameMode | CountryGuessGameMode | ReviewGameMode | DailyGameMode;
+
+export const DAILY_MODE: DailyGameMode = {
+  kind: "daily",
+  id: "daily",
+  name: gameText.daily.name,
+  style: "learn",
+  mapView: "World",
+  display: { country: true },
+};
 
 export const REVIEW_MODE: ReviewGameMode = {
   kind: "review",

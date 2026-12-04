@@ -94,6 +94,28 @@ button.account:hover {
   transform: translateY(-2px);
 }
 
+.streak {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 2.75rem;
+  padding: 0 1rem;
+  border: var(--border-glass);
+  border-radius: 999px;
+  background: #fff4e3;
+  box-shadow: var(--shadow-floating);
+  color: #9a4a00;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 140ms;
+}
+
+.streak:hover {
+  transform: translateY(-2px);
+}
+
 .accountName {
   max-width: 10rem;
   overflow: hidden;

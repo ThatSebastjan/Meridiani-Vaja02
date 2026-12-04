@@ -89,6 +89,15 @@
   font-size: 0.74rem;
 }
 
+.dailyCard {
+  border-color: #9fb5f5;
+  background: linear-gradient(135deg, #eef2ff, #ffffff);
+}
+
+.dailyDone {
+  opacity: 0.75;
+}
+
 .reviewCard {
   border-color: #f2c46d;
   background: #fff8e8;

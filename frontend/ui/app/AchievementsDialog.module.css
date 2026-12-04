@@ -1,0 +1,115 @@
+/* Dvojni razred, ker se mora preglasiti s privzetimi slogi komponente Modal */
+.dialog.dialog {
+  position: relative;
+  width: min(100%, 48rem);
+  max-height: calc(100vh - 4rem);
+  overflow-y: auto;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--color-card);
+  color: var(--color-text);
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: #526bc0;
+  font-size: 0.7rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+.streak {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-card);
+  background: linear-gradient(135deg, #fff3e0, #fff9f0);
+}
+
+.flame {
+  font-size: 2.25rem;
+}
+
+.streakTitle {
+  margin: 0 0 0.2rem;
+  font-size: 1.15rem;
+  font-weight: 850;
+}
+
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badge {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  opacity: 0.8;
+}
+
+.earned {
+  border-color: #f2c46d;
+  background: #fffaf0;
+  opacity: 1;
+}
+
+.badgeIcon {
+  font-size: 1.6rem;
+  filter: grayscale(1);
+}
+
+.earned .badgeIcon {
+  filter: none;
+}
+
+.badgeName {
+  font-size: 0.88rem;
+}
+
+.badgeDescription {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
