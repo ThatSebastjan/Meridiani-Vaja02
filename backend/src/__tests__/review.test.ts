@@ -11,8 +11,10 @@ describe("nextReview", () => {
     expect(daysUntil(dueAt)).toBe(0);
   });
 
-  it("prvi pravilen odgovor da vprašanje v prvi predalček", () => {
-    expect(nextReview(null, "yes", now).box).toBe(1);
+  it("pravilen odgovor na novo vprašanje ga ne da takoj v ponavljanje", () => {
+    const { box, dueAt } = nextReview(null, "yes", now);
+    expect(box).toBe(2);
+    expect(daysUntil(dueAt)).toBeGreaterThan(0);
   });
 
   it("pravilen odgovor premakne vprašanje višje in podaljša razmik", () => {

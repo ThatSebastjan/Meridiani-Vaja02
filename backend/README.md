@@ -43,7 +43,13 @@ npm run dev
 
 API je na voljo na `http://localhost:8080/api`.
 
-Teste (Vitest) zaženeš z `npm test`, baza zanje ne rabi teči.
+Teste (Vitest) zaženeš z `npm test`. Enotski testi (točkovanje, geometrija, ponavljanje, napredek, značke, preverjanje vsebin) baze ne potrebujejo. Integracijski testi v `src/__tests__/api.integration.test.ts` zaženejo API na naključnih vratih in preverijo celoten potek igre; tečejo samo z nastavljenim `TEST_DATABASE_URL`:
+
+```bash
+TEST_DATABASE_URL=postgres://meridiani:meridiani@localhost:5434/meridiani npm test
+```
+
+Aplikacija je v `src/app.ts`, `src/server.ts` jo samo zažene.
 
 Obrisi držav v `src/data/world.geo.json` so iz [Natural Earth](https://www.naturalearthdata.com/) (1:50m, javna domena). Datoteko ponovno zgradiš s `npx tsx scripts/buildWorldGeo.ts <pot-do-ne_50m_admin_0_countries.geojson>`.
 
@@ -142,6 +148,8 @@ Za podpisovanje žetonov je potrebna nastavitev `JWT_SECRET` z vsaj 32 znaki, br
 5. Spremembo sheme in nove datoteke v `drizzle` commitaj skupaj, da imajo vsi enako bazo.
 
 Že izvedenih migracij ne spreminjaj, vedno dodaj novo.
+
+`drizzle-kit migrate` ob napaki v SQL včasih ne izpiše sporočila, le ne napiše »migrations applied successfully«. Takrat preveri SQL zadnje migracije (npr. dvoumna imena stolpcev) in ga poženi v `npm run db:studio` ali `psql`, da vidiš napako.
 
 ## Tabela `users`
 

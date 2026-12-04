@@ -9,10 +9,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export type Correctness = "yes" | "partially" | "no";
 
 export const nextReview = (currentBox: number | null, correctness: Correctness, now: Date) => {
-  // Novo vprašanje začne v prvem predalčku; delno pravilen odgovor ga obdrži, kjer je
+  // Pravilen odgovor na novo vprašanje ga da v drugi predalček (ponovitev čez en dan), napačen v prvega
+  // (ponovitev takoj); delno pravilen odgovor ga obdrži, kjer je
   const box =
     correctness === "yes"
-      ? Math.min((currentBox ?? 0) + 1, MAX_BOX)
+      ? Math.min((currentBox ?? 1) + 1, MAX_BOX)
       : correctness === "partially"
         ? Math.max(currentBox ?? 1, 1)
         : 1;

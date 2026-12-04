@@ -1,56 +1,130 @@
 @baseUrl = http://localhost:8080/api
 @accessToken = replace-with-access-token
 
-### Get city questions
-GET {{baseUrl}}/questions?type=cities
+### Get curriculum themes and topics that have questions
+GET {{baseUrl}}/topics
 Accept: application/json
-# Authorization: Bearer {{accessToken}}
 
-# Expected response:
+# Expected response (abbreviated):
 # [
 #   {
-#     "id": 101,
-#     "prompt": "Which city is the capital of France?",
-#     "hint": "Look in northern France, near the Seine.",
-#     "fact": "Paris is home to the Eiffel Tower and the Louvre."
+#     "id": "evropa",
+#     "name": "Geografija Evrope",
+#     "topics": [
+#       {
+#         "id": "evropa-okvir",
+#         "name": "Geografski okvir Evrope",
+#         "mapView": "Europe",
+#         "questionCount": 218,
+#         "categories": [{ "category": "rivers", "questionCount": 21 }]
+#       }
+#     ]
 #   }
 # ]
 
-### Check a question answer
+### Get 10 random questions from a topic (category is optional, mode=exam hides hints)
+GET {{baseUrl}}/questions?topic=evropa-okvir&category=rivers
+Accept: application/json
+
+# Expected response (no coordinates, shapes or correct option before answering):
+# [
+#   {
+#     "id": 8001,
+#     "prompt": "Poišči Donavo",
+#     "hint": "",
+#     "fact": "Teče skozi deset držav ...",
+#     "category": "rivers",
+#     "maturaOnly": false,
+#     "answerKind": "line",
+#     "options": null,
+#     "media": null
+#   }
+# ]
+
+### Check a map answer (sessionId is optional and only saved for logged-in players)
 POST {{baseUrl}}/questions/check
 Content-Type: application/json
 Accept: application/json
 # Authorization: Bearer {{accessToken}}
 
 {
-  "questionId": 101,
-  "answer": {
-    "lng": 2.3522,
-    "lat": 48.8566
-  }
+  "questionId": 8001,
+  "answer": { "lng": 16.37, "lat": 48.21 }
+}
+
+# Expected response (answerGeometry is the river course or area for line/area answers):
+# {
+#   "correctAnswer": { "lng": 19, "lat": 46 },
+#   "answerKind": "line",
+#   "answerGeometry": { "type": "MultiLineString", "coordinates": [...] },
+#   "distanceKm": 7.1,
+#   "correctness": "yes",
+#   "points": 1000,
+#   "recorded": false
+# }
+
+### Check a multiple-choice answer
+POST {{baseUrl}}/questions/check
+Content-Type: application/json
+Accept: application/json
+
+{
+  "questionId": 20001,
+  "choice": "Zmerno celinsko podnebje"
 }
 
 # Expected response:
 # {
-#   "correctAnswer": {
-#     "lng": 2.3522,
-#     "lat": 48.8566
-#   },
+#   "correctAnswer": { "lng": 14.51, "lat": 46.06 },
+#   "answerKind": "choice",
+#   "answerGeometry": null,
+#   "correctChoice": "Zmerno celinsko podnebje",
+#   "place": "Ljubljana",
+#   "distanceKm": null,
 #   "correctness": "yes",
-#   "points": 10
+#   "points": 1000,
+#   "recorded": false
 # }
 
-### Get a leaderboard
-GET {{baseUrl}}/leaderboard?gameModeId=1
+### Today's daily challenge (same 5 questions for everyone)
+GET {{baseUrl}}/daily
 Accept: application/json
-# Authorization: Bearer {{accessToken}}
 
-# Expected response:
-# [
-#   { "name": "Atlas", "score": 80, "rank": 1 },
-#   { "name": "Compass", "score": 60, "rank": 2 },
-#   { "name": "Globetrotter", "score": 40, "rank": 3 }
-# ]
+### Start a game for a logged-in player (mode: practice, exam, review or daily)
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "topicId": "evropa-okvir",
+  "category": "rivers",
+  "mode": "practice"
+}
+
+### Finish a game
+@sessionId = replace-with-session-id
+POST {{baseUrl}}/sessions/{{sessionId}}/finish
+Authorization: Bearer {{accessToken}}
+
+### Game history, progress, review queue and achievements
+GET {{baseUrl}}/me/history
+Authorization: Bearer {{accessToken}}
+
+###
+GET {{baseUrl}}/me/progress
+Authorization: Bearer {{accessToken}}
+
+###
+GET {{baseUrl}}/review
+Authorization: Bearer {{accessToken}}
+
+###
+GET {{baseUrl}}/review/count
+Authorization: Bearer {{accessToken}}
+
+###
+GET {{baseUrl}}/me/achievements
+Authorization: Bearer {{accessToken}}
 
 ### Create a country guess game
 POST {{baseUrl}}/country-guess/games
@@ -132,10 +206,9 @@ Accept: application/json
 #   ]
 # }
 
-### Get map GeoJSON
-GET {{baseUrl}}/geojson
+### Get map GeoJSON (optionally for one continent)
+GET {{baseUrl}}/geojson?continent=Europe
 Accept: application/json
-# Authorization: Bearer {{accessToken}}
 
 # Expected response (abbreviated):
 # {
@@ -144,7 +217,11 @@ Accept: application/json
 #     {
 #       "type": "Feature",
 #       "properties": {
-#         "country": "Example country"
+#         "country": "Slovenia",
+#         "code": "SVN",
+#         "continent": "Europe",
+#         "subregion": "Southern Europe",
+#         "mapColor": 3
 #       },
 #       "geometry": {
 #         "type": "Polygon",

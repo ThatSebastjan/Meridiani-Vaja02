@@ -1,11 +1,24 @@
 # Meridiani
 
-Učna igra iz geografije in zgodovine za 7., 8. in 9. razred osnovne šole. Učenec dobi nalogo, klikne na zemljevid Evrope in vidi pravilni odgovor, točke in zanimivost iz učne snovi.
+Učna igra iz geografije za dijake splošne gimnazije. Vsebine sledijo [učnemu načrtu za geografijo (2026)](https://eportal.mss.edus.si/msswww/datoteke/ucni_nacrti/2026/un-geografija_gim-si-kl-ek-ek_si.pdf): dijak izbere temo in sklop (npr. *Geografija Evrope → Južna Evropa*), odgovarja na zemljevidu sveta ali z izbiro odgovora ob klimogramu, starostni piramidi ali profilu prsti, po vsakem odgovoru pa vidi pravilni odgovor in razlago.
+
+Projekt je nadgradnja igre za osnovnošolce (zemljevid Evrope, glavna mesta in države). Pregled sprememb je v razdelku [Funkcionalnosti](#funkcionalnosti).
 
 | Mapa | Vsebina |
 | --- | --- |
 | `frontend` | Aplikacija (Next.js) in knjižnica komponent |
 | `backend` | API (Express) in baza (PostgreSQL z Drizzle) |
+
+## Funkcionalnosti
+
+| Področje | Kaj zna |
+| --- | --- |
+| Zemljevid | Cel svet (Natural Earth), pogledi za vsako celino in Slovenijo |
+| Vsebine | Teme in sklopi učnega načrta, okoli 320 vprašanj iz Evrope, Slovenije in vseh celin |
+| Vrste vprašanj | Točka, država, območje (gorovje, nižina, otok), tok reke, izbira odgovora s klimogramom, starostno piramido, profilom prsti ali označenim območjem |
+| Načina igre | Učenje (z namigi) in preverjanje znanja (brez namigov, 5 minut) |
+| Za prijavljene | Zgodovina iger, napredek po sklopih in pripravljenost na maturo, ponavljanje napak, niz dni, dnevni izziv in značke |
+| Izziv | Ugotovi državo (vpis imena označene države na čas) |
 
 ## Zagon z Dockerjem
 
@@ -24,6 +37,19 @@ Prvi zagon traja nekaj minut, ker se gradita sliki. Ukaz se konča, ko sta baza 
 | Baza | `localhost:5434` |
 
 Po `git pull` isti ukaz zaženi znova, da se sliki posodobita.
+
+## Testi
+
+```bash
+cd backend
+npm test
+```
+
+Enotski testi ne potrebujejo baze. Integracijski testi API-ja tečejo, ko nastaviš `TEST_DATABASE_URL` (baza iz Dockerja mora biti migrirana in napolnjena):
+
+```bash
+TEST_DATABASE_URL=postgres://meridiani:meridiani@localhost:5434/meridiani npm test
+```
 
 ## Uporabni ukazi
 
